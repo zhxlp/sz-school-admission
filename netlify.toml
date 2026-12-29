@@ -1,12 +1,9 @@
 [build]
   publish = "."
 
-# 少写斜杠时补上，避免 /longgang 直接 404
-[[redirects]]
-  from = "/longgang"
-  to = "/longgang/"
-  status = 301
-  force = true
+# 注意：这里不要加 "/longgang" → "/longgang/" 的重定向。
+# Netlify 的 redirect 引擎把 /longgang 与 /longgang/ 视为同一条规则，
+# 加了会变成自己跳自己（无限 301）。尾斜杠交给 Netlify 默认行为处理。
 
 # 录取线数据每次更新都要立刻生效，别让读者看到旧分数
 [[headers]]
