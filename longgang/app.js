@@ -336,9 +336,11 @@
   /* ---------------- 学校库 ---------------- */
 
   // 排序用的取值：未录满没有分数线，按最低档位 60 分参与排序
+  const YEAR_COLS = ["2021", "2022", "2023", "2024", "2025", "2026"];
+
   function sortVal(s, key) {
     if (key === "2026") return s.y2026.unfilled ? 60 : (s.y2026.v == null ? null : s.y2026.v);
-    if (key === "2025" || key === "2024") return s.scores[key] == null ? null : s.scores[key];
+    if (YEAR_COLS.includes(key)) return s.scores[key] == null ? null : s.scores[key];
     if (key === "name") return shortName(s);
     if (key === "district") return s.district || "";
     if (key === "type") return s.type || "";
@@ -380,13 +382,19 @@
     $("schoolRows").innerHTML = rows.map(s => {
       const y = s.y2026;
       const c26 = y.unfilled ? "未录满" : (y.v == null ? "—" : fmt(y.v));
+      const yearCells = YEAR_COLS.slice(0, 5).map(k => {
+        const v = s.scores[k];
+        if (v != null) return `<td class="num">${fmt(v)}</td>`;
+        // 没有分数时，把原文（如「2022年新开办」）缩成短语显示，比一个破折号有用
+        const raw = (s.raw[k] || "").replace(/年/g, "").replace("新开办", "新开").replace("未招生", "未招");
+        return `<td class="num">${raw ? `<span class="raw-note">${esc(raw.slice(0, 7))}</span>` : "—"}</td>`;
+      }).join("");
       return `<tr data-id="${s.id}" class="${state.selSchool === s.id ? "sel" : ""}">
         <td>${esc(shortName(s))}${s.status && s.status !== "正常" ? ` <span class="tag">${esc(s.status)}</span>` : ""}</td>
         <td>${esc(s.district)}</td>
         <td><span class="tag ${s.type === "民办" ? "priv" : ""}">${esc(s.type || "—")}</span></td>
-        <td class="num"${y.unfilled ? ' title="未录满，按 60 分参与排序"' : ""}>${c26}</td>
-        <td class="num">${s.scores["2025"] == null ? "—" : fmt(s.scores["2025"])}</td>
-        <td class="num">${s.scores["2024"] == null ? "—" : fmt(s.scores["2024"])}</td>
+        ${yearCells}
+        <td class="num col26"${y.unfilled ? ' title="未录满，按 60 分参与排序"' : ""}>${c26}</td>
         <td>${SUBSET.has(s.id) ? '<span class="tag sub">有</span>' : ""}</td>
       </tr>`;
     }).join("");
@@ -608,7 +616,7 @@
       th.addEventListener("click", () => {
         const k = th.dataset.sort;
         if (state.sort.key === k) state.sort.dir = -state.sort.dir;
-        else state.sort = { key: k, dir: ["2026", "2025", "2024"].includes(k) ? -1 : 1 };
+        else state.sort = { key: k, dir: YEAR_COLS.includes(k) ? -1 : 1 };
         document.querySelectorAll("#tab-schools thead th[data-sort]").forEach(h =>
           h.setAttribute("aria-sort", h.dataset.sort === state.sort.key
             ? (state.sort.dir === 1 ? "ascending" : "descending") : "none"));

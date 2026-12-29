@@ -138,6 +138,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tbl-wrap tbody tr { cursor: pointer; }
 .tbl-wrap tbody tr:hover { background: #f7faf9; }
 .tbl-wrap tbody tr.sel { background: var(--brand-soft); }
+/* 2026 列无官方数据，底色淡一点以示区别 */
+.tbl-wrap td.col26 { background: #fbf8f1; }
+.tbl-wrap thead th[data-sort="2026"] { background: #f6f1e6; }
+/* 「2022新开」这类文字值：小一号、灰一点，不要跟分数混淆 */
+.raw-note { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
 .tag { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--line-2); color: var(--ink-2); }
 .tag.sub { background: #eaf3ff; color: #235c9e; }
 .tag.priv { background: #fdf1e4; color: var(--warn); }
