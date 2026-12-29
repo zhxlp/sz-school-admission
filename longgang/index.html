@@ -241,8 +241,15 @@
   <!-- ============ 学区地图 ============ -->
   <section id="tab-map" hidden>
     <div class="card">
-      <h2>学区地图（131 个学区）</h2>
-      <p class="sub">点击区块看该校历史录取线；或输入经纬度判定属于哪个学区。坐标系为 BD-09（高德/腾讯），可切换。</p>
+      <div class="card-head">
+        <div>
+          <h2>学区地图（131 个学区）</h2>
+          <p class="sub">点击区块看该校历史录取线；或输入经纬度判定属于哪个学区。坐标系为 BD-09（高德/腾讯），可切换。</p>
+        </div>
+        <a class="official-link" href="https://zsbm.lggov.cn/visitlggbxyxqdt" target="_blank" rel="noopener">
+          官方学区地图 ↗
+        </a>
+      </div>
       <div class="filters">
         <div class="field grow">
           <label for="plon">经度</label>
@@ -272,6 +279,7 @@
         <div class="map-main">
           <div class="map-wrap"><svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg></div>
           <div class="legend" id="mapLegend"></div>
+          <p class="note">边界抄自官方学区地图接口（2026 年抓取），官方若有调整以 <a href="https://zsbm.lggov.cn/visitlggbxyxqdt" target="_blank" rel="noopener">龙岗区小一学区地图</a> 为准。</p>
         </div>
         <aside class="map-side" id="mapDetail">
           <h3>点击地图上的学区</h3>

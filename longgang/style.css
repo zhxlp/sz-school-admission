@@ -233,3 +233,15 @@ details.rule .body .num { text-align: right; font-variant-numeric: tabular-nums;
   details.rule .body { font-size: 13px; }
   details.rule .body th, details.rule .body td { padding: 6px 6px; font-size: 12.5px; }
 }
+
+/* ---------- 官方入口 ---------- */
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card-head .sub { margin-bottom: 16px; }
+.official-link {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: 9px; text-decoration: none;
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; transition: border-color .12s, color .12s, background .12s;
+}
+.official-link:hover { border-color: var(--brand-2); color: var(--brand); background: var(--brand-soft); }
+.map-main .note a { color: var(--brand); }
