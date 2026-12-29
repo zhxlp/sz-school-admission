@@ -493,21 +493,39 @@
   }
 
   /* ---------- 学区列表（选中即高亮） ---------- */
-  const ZSTATE = { q: "", street: "" };
+  const ZSTATE = { q: "", street: "", sort: "street" };
   function zoneHay(z) {
     const s = byId.get(z.id) || {};
     return [z.name, z.seg, s.name, s.district, s.note, s.status].filter(Boolean).join(" ");
   }
+  // 列表排序用的 2026 分：未录满按最低档 60 分排（和学校库同一口径），无数据恒排最后
+  function zoneScore(id) {
+    const s = byId.get(id);
+    if (!s) return null;
+    if (s.scores["2026"] != null) return s.scores["2026"];
+    return s.y2026 && s.y2026.unfilled ? 60 : null;
+  }
   function renderZoneList() {
     const q = ZSTATE.q.trim();
-    const rows = ZONES
+    let rows = ZONES
       .map(z => ({ z, s: byId.get(z.id) }))
       .filter(({ z, s }) => {
         if (ZSTATE.street && ((s && s.district) || "") !== ZSTATE.street) return false;
         return !q || zoneHay(z).includes(q);
-      })
-      .sort((a, b) => ((a.s && a.s.district) || "").localeCompare((b.s && b.s.district) || "")
-        || shortName(a.s || { name: a.z.name }).localeCompare(shortName(b.s || { name: b.z.name })));
+      });
+    const byStreet = (a, b) => ((a.s && a.s.district) || "").localeCompare((b.s && b.s.district) || "")
+      || shortName(a.s || { name: a.z.name }).localeCompare(shortName(b.s || { name: b.z.name }));
+    if (ZSTATE.sort === "street") rows.sort(byStreet);
+    else {
+      const dir = ZSTATE.sort === "score-asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const va = zoneScore(a.z.id), vb = zoneScore(b.z.id);
+        if (va == null && vb == null) return byStreet(a, b);
+        if (va == null) return 1;          // 没分数的永远垫底
+        if (vb == null) return -1;
+        return (va - vb) * dir || byStreet(a, b);
+      });
+    }
 
     const ul = $("zoneList");
     ul.innerHTML = rows.length ? rows.map(({ z, s }) => {
@@ -524,6 +542,7 @@
 
   function bindZonePanel() {
     $("zoneQ").addEventListener("input", e => { ZSTATE.q = e.target.value; renderZoneList(); });
+    $("zoneSort").addEventListener("change", e => { ZSTATE.sort = e.target.value; renderZoneList(); });
     $("zoneChips").addEventListener("click", e => {
       const b = e.target.closest("button[data-street]");
       if (!b) return;

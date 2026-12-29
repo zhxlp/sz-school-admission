@@ -279,7 +279,12 @@
       <div class="map-layout" id="mapLayout">
         <div class="zone-panel">
           <div class="zone-search">
-            <input type="search" id="zoneQ" placeholder="搜学校 / 小区 / 道路" autocomplete="off">
+            <input type="search" id="zoneQ" placeholder="搜校名 / 小区" autocomplete="off">
+            <select id="zoneSort" title="排序方式">
+              <option value="street">按街道</option>
+              <option value="score-desc">2026 分 ↓</option>
+              <option value="score-asc">2026 分 ↑</option>
+            </select>
           </div>
           <div class="zone-chips" id="zoneChips"></div>
           <ul class="zone-list" id="zoneList"></ul>

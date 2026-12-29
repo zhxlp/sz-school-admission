@@ -155,6 +155,18 @@ console.log('   底图模式:', base.mode, '| leaflet:', base.leaflet, '| 瓦片
 console.log('   列表条目:', base.list, '| 搜「中海康城」:', bySeg.join(','), '| 坪地筛选:', pdi);
 console.log('   列表点选:', picked.on, picked.sel, picked.title);
 console.log('   缩放:', zoomInfo);
+
+// 12. 列表按 2026 分排序
+const firstScore = () => p.evaluate(() => [...document.querySelectorAll('#zoneList li[data-id]')].slice(0, 3)
+  .map(li => li.querySelector('.sc').textContent));
+await p.selectOption('#zoneSort', 'score-desc'); await p.waitForTimeout(200);
+const desc = await firstScore();
+await p.selectOption('#zoneSort', 'score-asc'); await p.waitForTimeout(200);
+const asc = await firstScore();
+const lastRow = await p.evaluate(() => [...document.querySelectorAll('#zoneList li[data-id]')].slice(-1)
+  .map(li => li.querySelector('.sc').textContent)[0]);
+await p.selectOption('#zoneSort', 'street'); await p.waitForTimeout(200);
+console.log('   排序 分↓:', desc.join(' / '), '| 分↑:', asc.join(' / '), '| 无数据垫底:', lastRow);
 await p.click('.tabs button[data-tab="calc"]'); await p.waitForTimeout(150);
 
 for (const [n, r, exp] of cases) {
