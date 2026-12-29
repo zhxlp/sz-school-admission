@@ -100,6 +100,21 @@ const mD = await marks();
 console.log('\n■ 地图高亮');
 console.log('   点 A:', mA.sel, '| 再点 B:', mB.sel, '| 只应剩 B:', mB.sel.length === 1 && mB.sel[0] === mapIds[1]);
 console.log('   经纬度判定:', mC.sel, mC.hit, '| 判定后点 A 应清掉红色:', mD.hit.length === 0);
+
+// 10. 招生地段：点学区应显示官方文字地段
+const seg = await p.evaluate(() => {
+  const ids = ['LG-015', 'LG-009', 'LG-042'];
+  return ids.map(id => {
+    document.querySelector(`#map path[data-id="${id}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const el = document.querySelector('#mapDetail .seg');
+    return { id, cls: el ? el.className : 'MISSING', len: el ? el.querySelector('p').textContent.length : 0,
+             head: el ? el.querySelector('.seg-h').textContent : '' };
+  });
+});
+const zonesWithSeg = await p.evaluate(() => window.LG.zones.filter(z => z.seg).length);
+console.log('\n■ 招生地段');
+console.log('   data.js 有地段的学区:', zonesWithSeg, '/ 131');
+for (const x of seg) console.log(`   ${x.id}: ${x.cls} | ${x.head} | ${x.len} 字`);
 await p.click('.tabs button[data-tab="calc"]'); await p.waitForTimeout(150);
 
 for (const [n, r, exp] of cases) {

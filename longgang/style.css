@@ -245,3 +245,14 @@ details.rule .body .num { text-align: right; font-variant-numeric: tabular-nums;
 }
 .official-link:hover { border-color: var(--brand-2); color: var(--brand); background: var(--brand-soft); }
 .map-main .note a { color: var(--brand); }
+
+/* ---------- 学区侧栏：招生地段 ---------- */
+.seg {
+  margin: 10px 0 4px; padding: 9px 11px; border-radius: 9px;
+  background: var(--brand-soft); border: 1px solid #cfe6df;
+}
+.seg.na { background: var(--line-2); border-color: var(--line); }
+.seg-h { font-size: 11px; color: var(--brand); font-weight: 600; letter-spacing: .3px; margin-bottom: 3px; }
+.seg.na .seg-h { color: var(--ink-3); }
+.seg p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); word-break: break-word; }
+.seg.na p { color: var(--ink-3); }

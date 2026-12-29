@@ -439,6 +439,7 @@
           <dt>2026 线</dt><dd>${s.y2026.unfilled ? "未录满（补录有余额）" : (s.y2026.v == null ? "无数据" : fmt(s.y2026.v))}</dd>
           <dt>民办补贴</dt><dd>${SUBSET.has(s.id) ? "在 2026–2027 学年补贴受委托名单内（被录取并按时注册可享）" : (s.type === "民办" ? "不在本学年补贴名单" : "公办，不涉及")}</dd>
           <dt>学区地址</dt><dd>${z ? esc(z.addr) + "（" + esc(z.tel) + "）" : "该校区无独立学区多边形"}</dd>
+          <dt>2026 招生地段</dt><dd>${z && z.seg ? esc(z.seg) : "官方表未单列（共享招生地段或新开办）"}</dd>
           <dt>数据来源</dt><dd style="font-size:12.5px;color:var(--ink-3)">${esc(s.src || "—")}</dd>
           ${s.note ? `<dt>备注</dt><dd style="font-size:12.5px;color:var(--ink-3)">${esc(s.note)}</dd>` : ""}
         </dl>
@@ -580,15 +581,23 @@
       return `<div><span>${y}</span><b class="${v == null ? "na" : ""}">${txt}</b></div>`;
     }).join("")}</div>` : "";
 
+    const seg = z && z.seg
+      ? `<div class="seg"><div class="seg-h">2026 年招生地段</div><p>${esc(z.seg)}</p></div>`
+      : z ? `<div class="seg na"><div class="seg-h">2026 年招生地段</div>
+          <p>官方表没有单列文字地段（与相邻学校共享招生地段，或新开办尚未划文字范围）。以地图边界为准。</p></div>` : "";
+
     box.innerHTML = `
       <h3>${esc(title)}</h3>
       <p class="sub">${tags.join(" ")}</p>
       ${hitPoint ? `<div class="alert ${hitPoint.ok ? "info" : "bad"}" style="margin:10px 0 0;padding:8px 10px;font-size:12.5px">
         坐标 ${esc(hitPoint.raw)} 落在本学区</div>` : ""}
+      ${seg}
       ${s ? sparkSVG(s) : ""}
       ${grid}
       <dl class="kv">
-        ${z ? `<dt>学区地址</dt><dd>${z.addr ? esc(z.addr) : "—"}</dd><dt>咨询电话</dt><dd>${z.tel ? esc(z.tel) : "—"}</dd>`
+        ${z ? `<dt>街道</dt><dd>${z.street ? esc(z.street) : "—"}</dd>
+               ${z.addr ? `<dt>学校地址</dt><dd>${esc(z.addr)}</dd>` : ""}
+               <dt>咨询电话</dt><dd>${z.tel ? esc(z.tel) : "—"}</dd>`
             : `<dt>学区</dt><dd>该校没有独立学区多边形</dd>`}
         ${s && s.y2026.unfilled ? `<dt>2026</dt><dd>未录满，符合条件即可录取</dd>` : ""}
         ${s && s.note ? `<dt>备注</dt><dd style="color:var(--ink-3);font-size:12px">${esc(s.note)}</dd>` : ""}
