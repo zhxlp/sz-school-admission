@@ -618,15 +618,22 @@
       b.setAttribute("aria-pressed", String(Number(b.dataset.year) === y)));
     syncForm();
     renderCalc();
+    const Y = YEARS[y];
+    if (Y && $("r-scorecut")) {
+      $("r-scorecut").textContent = Y.scoreCut;
+      $("r-qualcut").textContent = Y.qualCut;
+      $("r-clockyear").textContent = y + " 学年";
+    }
   }
 
   function switchTab(t) {
     state.tab = t;
     document.querySelectorAll(".tabs button").forEach(b =>
       b.setAttribute("aria-selected", String(b.dataset.tab === t)));
-    ["calc", "schools", "map"].forEach(k => { $("tab-" + k).hidden = k !== t; });
+    ["calc", "schools", "map", "rules"].forEach(k => { $("tab-" + k).hidden = k !== t; });
     if (t === "schools") renderSchools();
     if (t === "map" && !$("map").childNodes.length) renderMap();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function init() {
@@ -649,6 +656,12 @@
 
     ["q", "fDistrict", "fType", "fSub"].forEach(id =>
       $(id).addEventListener("input", renderSchools));
+
+    document.querySelectorAll(".rule-nav a").forEach(a =>
+      a.addEventListener("click", () => {
+        const el = document.querySelector(a.getAttribute("href"));
+        if (el) el.open = true;
+      }));
 
     // 表头排序
     document.querySelectorAll("#tab-schools thead th[data-sort]").forEach(th => {

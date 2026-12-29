@@ -185,3 +185,51 @@ svg.map path.hit { fill: #f2a2a2 !important; stroke: #a83232; stroke-width: 2; }
 footer { border-top: 1px solid var(--line); background: var(--card); padding: 18px 0 26px; color: var(--ink-3); font-size: 12.5px; }
 footer p { margin: 4px 0; }
 .mono { font-variant-numeric: tabular-nums; }
+
+/* ---------- 入学规则 ---------- */
+.rule-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.rule-nav a {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--ink-2); text-decoration: none; font-size: 12.5px; background: #fff;
+}
+.rule-nav a:hover { border-color: var(--brand-2); color: var(--brand); background: var(--brand-soft); }
+
+details.rule {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 0 20px; box-shadow: var(--shadow); margin-bottom: 12px; scroll-margin-top: 16px;
+}
+details.rule > summary {
+  list-style: none; cursor: pointer; padding: 15px 0; font-size: 14.5px; font-weight: 600;
+  color: var(--ink); display: flex; align-items: center; gap: 9px;
+}
+details.rule > summary::-webkit-details-marker { display: none; }
+details.rule > summary::before {
+  content: "+"; flex: none; width: 19px; height: 19px; border-radius: 6px;
+  background: var(--line-2); color: var(--ink-2); font-size: 14px; font-weight: 400;
+  display: grid; place-items: center; transition: transform .15s;
+}
+details.rule[open] > summary::before { content: "−"; background: var(--brand-soft); color: var(--brand); }
+details.rule[open] > summary { border-bottom: 1px solid var(--line-2); }
+details.rule .body { padding: 14px 0 18px; font-size: 13.5px; line-height: 1.75; color: var(--ink-2); }
+details.rule .body > :first-child { margin-top: 0; }
+details.rule .body > :last-child { margin-bottom: 0; }
+details.rule .body p { margin: 0 0 10px; }
+details.rule .body ol, details.rule .body ul { margin: 0 0 10px; padding-left: 1.4em; }
+details.rule .body li { margin: 3px 0; }
+details.rule .body table { width: 100%; border-collapse: collapse; margin: 4px 0 12px; }
+details.rule .body th { white-space: nowrap; background: var(--line-2); }
+details.rule .body th, details.rule .body td { padding: 7px 10px; vertical-align: top; }
+details.rule .body tbody tr:last-child td { border-bottom: 0; }
+details.rule .body b { color: var(--ink); }
+details.rule .body .num { text-align: right; font-variant-numeric: tabular-nums; }
+.note {
+  font-size: 12.5px; color: var(--ink-3); background: var(--line-2);
+  border-radius: 8px; padding: 8px 11px; margin: 10px 0 0 !important;
+}
+.note b { color: var(--ink-2); }
+.mono { white-space: nowrap; }
+@media (max-width: 640px) {
+  details.rule { padding: 0 14px; }
+  details.rule .body { font-size: 13px; }
+  details.rule .body th, details.rule .body td { padding: 6px 6px; font-size: 12.5px; }
+}

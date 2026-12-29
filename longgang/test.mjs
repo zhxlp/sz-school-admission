@@ -61,6 +61,24 @@ cases.push(['2028 社保 100 月，按继续缴交', await read(), '100 + 15 = 1
 await set({ 'c:socialOngoing': false }); await p.waitForTimeout(150);
 cases.push(['同上，关闭「继续缴交」', await read(), '100 月 → 加分 4.4']);
 
+// 8. 入学规则选项卡
+await p.click('.tabs button[data-tab="rules"]'); await p.waitForTimeout(200);
+const rules = await p.evaluate(() => ({
+  visible: !document.getElementById('tab-rules').hidden,
+  hiddenOthers: ['calc', 'schools', 'map'].every(k => document.getElementById('tab-' + k).hidden),
+  details: document.querySelectorAll('#tab-rules details.rule').length,
+  navLinks: document.querySelectorAll('#tab-rules .rule-nav a').length,
+  anchorsResolve: [...document.querySelectorAll('#tab-rules .rule-nav a')]
+    .every(a => !!document.querySelector(a.getAttribute('href'))),
+  tables: document.querySelectorAll('#tab-rules table').length,
+  bad: document.getElementById('tab-rules').textContent.includes('undefined'),
+}));
+console.log('\n■ 入学规则选项卡');
+console.log('   可见:', rules.visible, '| 其他选项卡已隐藏:', rules.hiddenOthers);
+console.log('   折叠块:', rules.details, '| 目录链接:', rules.navLinks, '| 链接均可定位:', rules.anchorsResolve);
+console.log('   表格:', rules.tables, '| 有 undefined:', rules.bad);
+await p.click('.tabs button[data-tab="calc"]'); await p.waitForTimeout(150);
+
 for (const [n, r, exp] of cases) {
   console.log('\n■', n, '| 期望:', exp);
   console.log('   实得:', r.total, '|', r.tier);

@@ -24,6 +24,7 @@
       <button role="tab" data-tab="calc" aria-selected="true">积分测算</button>
       <button role="tab" data-tab="schools" aria-selected="false">学校库</button>
       <button role="tab" data-tab="map" aria-selected="false">学区地图</button>
+      <button role="tab" data-tab="rules" aria-selected="false">入学规则</button>
     </nav>
   </div>
 </header>
@@ -278,6 +279,185 @@
         </aside>
       </div>
     </div>
+  </section>
+
+  <!-- ============ 入学规则 ============ -->
+  <section id="tab-rules" hidden>
+    <div class="card">
+      <h2>龙岗区小一入学规则</h2>
+      <p class="sub">整理自《龙岗区 2026 年义务教育阶段小学一年级学位申请指南》。2027/2028 学年官方未发布，除时间顺延外规则假定不变。</p>
+      <nav class="rule-nav">
+        <a href="#r-who">谁能报</a>
+        <a href="#r-clock">两套时钟</a>
+        <a href="#r-score">积分表</a>
+        <a href="#r-bonus">加分项</a>
+        <a href="#r-wish">志愿</a>
+        <a href="#r-admit">录取</a>
+        <a href="#r-pub">公办 vs 民办</a>
+        <a href="#r-paper">材料</a>
+        <a href="#r-fail">一票否决</a>
+      </nav>
+    </div>
+
+    <details class="rule" id="r-who" open>
+      <summary>谁能报：四类招生对象</summary>
+      <div class="body">
+        <p>孩子须<b>年满六周岁</b>（入学当年 8 月 31 日前出生），有学习能力，在龙岗区居住，且符合下列之一：</p>
+        <ol>
+          <li>深圳市户籍儿童；</li>
+          <li>享受优待政策人员的子女；</li>
+          <li>父母双方或一方为深圳户籍的非深户儿童；</li>
+          <li>父母一方持<b>有效</b>深圳居住证，且在龙岗居住满 1 年、在深连续参加社保（养老 + 医疗）满 1 年的非深户儿童。</li>
+        </ol>
+        <table>
+          <thead><tr><th>入学学年</th><th>出生日期须在</th><th>积分截止</th><th>材料资格截止</th></tr></thead>
+          <tbody>
+            <tr><td>2027</td><td><span class="mono">2021-08-31</span> 前</td><td class="mono">2027-04-01</td><td class="mono">2026-08-31</td></tr>
+            <tr><td>2028</td><td><span class="mono">2022-08-31</span> 前</td><td class="mono">2028-04-01</td><td class="mono">2027-08-31</td></tr>
+          </tbody>
+        </table>
+        <p class="note">第 3 类（父母深户、孩子非深户）与第 4 类（全家非深户）在积分上完全不同，别混。</p>
+      </div>
+    </details>
+
+    <details class="rule" id="r-clock" open>
+      <summary>两套时钟：4 月 1 日算分，8 月 31 日卡资格</summary>
+      <div class="body">
+        <p>下表以当前选择的 <b id="r-clockyear">2028 学年</b>为例（切换页面右上角的学年，这里会跟着变）：</p>
+        <table>
+          <thead><tr><th></th><th>积分时钟</th><th>资格时钟</th></tr></thead>
+          <tbody>
+            <tr><td>用途</td><td>算分算到哪一天</td><td>材料最晚什么时候办好</td></tr>
+            <tr><td>截止日</td><td><b id="r-scorecut">2028-04-01</b>（入学年 4/1）</td><td><b id="r-qualcut">2027-08-31</b>（前一年 8 月底）</td></tr>
+            <tr><td>错过后果</td><td>少加分</td><td><b>直接没有报名资格</b></td></tr>
+          </tbody>
+        </table>
+        <div class="alert bad" style="margin-top:12px">
+          <b>最容易被误解的一条</b>：很多人以为「截止 4 月 1 日」就是材料截止，其实 4/1 只管算分；租赁凭证备案和居住登记必须提前到<b>前一年 8 月底</b>。多数「积分够却报不上」都栽在这里，而且不可补救。
+        </div>
+      </div>
+    </details>
+
+    <details class="rule" id="r-score">
+      <summary>积分表：七类学位 + 加分（上限 10 分）</summary>
+      <div class="body">
+        <table>
+          <thead><tr><th>类别</th><th class="num">基础分</th><th>儿童户籍</th><th>居住类型</th></tr></thead>
+          <tbody>
+            <tr><td>第一类</td><td class="num">100</td><td>龙岗户籍</td><td>学区自购商品房；或学区户籍 + 学区祖屋</td></tr>
+            <tr><td>第二类</td><td class="num">95</td><td>深圳其他区户籍</td><td>学区自购商品房</td></tr>
+            <tr><td>第三类</td><td class="num">90</td><td>学区户籍</td><td>特殊住房；或学区租房（需无房证明）；或祖辈产权份额 &gt;50% 的学区商品房</td></tr>
+            <tr><td>第四类</td><td class="num">80</td><td>非深户</td><td>学区自购商品房</td></tr>
+            <tr><td>第五类</td><td class="num">75</td><td>龙岗户籍</td><td>学区租房或特殊住房</td></tr>
+            <tr><td>第六类</td><td class="num">70</td><td>深圳其他区户籍</td><td>学区租房或特殊住房</td></tr>
+            <tr><td>第七类</td><td class="num">60</td><td>非深户</td><td>学区租房或特殊住房</td></tr>
+          </tbody>
+        </table>
+        <p class="note">关键梯度：同为学区租房，<b>学区户籍 90 / 龙岗户籍 75 / 深圳其他区 70 / 非深户 60</b>。民办学校不设第三类。</p>
+      </div>
+    </details>
+
+    <details class="rule" id="r-bonus">
+      <summary>加分项：0.05 分/月，累计封顶 10 分</summary>
+      <div class="body">
+        <table>
+          <thead><tr><th>加分项</th><th>适用</th><th>起算日</th></tr></thead>
+          <tbody>
+            <tr><td>学区购房</td><td>第一、二、四类</td><td>产权证发证日期</td></tr>
+            <tr><td>学区祖屋</td><td>第一类（祖屋）</td><td>监护人户籍迁入学区日期</td></tr>
+            <tr><td>学区户籍</td><td>第三、五类</td><td>监护人户籍迁入学区日期</td></tr>
+            <tr><td>居住</td><td>第三、五、六、七类</td><td>租赁凭证备案日（备案早于起租的按起租日）</td></tr>
+            <tr><td>社保</td><td>第四、七类</td><td>（累计月数 − 12）× 0.05</td></tr>
+            <tr><td>优享学区</td><td>第一志愿为对应优享学校</td><td>固定 +2.5</td></tr>
+          </tbody>
+        </table>
+        <p class="note">人口居住登记信息<b>不计算</b>居住加分，它只能作为居住材料。社保须养老与医疗同时缴交，父母双方不累计。</p>
+      </div>
+    </details>
+
+    <details class="rule" id="r-wish" open>
+      <summary>志愿：4 个，第一志愿受地段硬约束</summary>
+      <div class="body">
+        <table>
+          <thead><tr><th>志愿位置</th><th>可选范围</th></tr></thead>
+          <tbody>
+            <tr><td>第 1 个公办志愿</td><td><b>仅限该校招生地段内</b>，地段外学校不予受理</td></tr>
+            <tr><td>第 2–4 个公办志愿</td><td>同一街道教育办服务范围内的公办校，不能跨街道</td></tr>
+            <tr><td>民办志愿</td><td>全区民办学校，无地段限制</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>一共可填 <b>4 个</b>志愿。</li>
+          <li><b>非深户须至少填 2 所民办</b>；深户不作要求。</li>
+          <li>共享招生地段可任选其中一所作第一志愿，但选热门校有「积分低不被录取」的风险。</li>
+          <li>知新学校与道远学校一体化招生：第一志愿未录，可继续参与另一校积分排队。</li>
+        </ul>
+        <p class="note">8 个街道教育办：龙城、布吉、坂田、南湾、平湖、横岗（含园山）、龙岗（含宝龙）、坪地。</p>
+      </div>
+    </details>
+
+    <details class="rule" id="r-admit">
+      <summary>录取：平行志愿 + 同分排序</summary>
+      <div class="body">
+        <p>按<b>招生计划人数 + 志愿顺序 + 核定积分</b>从高到低录取，录满为止。</p>
+        <ul>
+          <li><b>平行志愿</b>：分数低于第一志愿录取线没被录取的，若达到第二志愿的线，可被第二志愿录取，依次顺延——但顺延目标必须是<b>你自己填过的</b>志愿。</li>
+          <li><b>同分排序</b>：优享学区 → 学区户籍 → 龙岗户籍 → 深圳其他区户籍 → 非深户。</li>
+          <li><b>再同分</b>：深户比学区连续居住时长（长者优先）；非深户比社保时长，相同则优先租赁凭证，再相同则备案早者优先。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule" id="r-pub" open>
+      <summary>公办 与 民办 的差别</summary>
+      <div class="body">
+        <table>
+          <thead><tr><th></th><th>公办</th><th>民办</th></tr></thead>
+          <tbody>
+            <tr><td>招生范围</td><td>有招生地段，就近入学</td><td>全区招生，无地段</td></tr>
+            <tr><td>学位类型</td><td>七类齐全</td><td><b>不设第三类</b>：学区户籍 + 租房在民办只能算第五类 75 分</td></tr>
+            <tr><td>志愿要求</td><td>第一志愿必须在地段内</td><td>非深户须至少填 2 所</td></tr>
+            <tr><td>费用</td><td>免学费</td><td>收费，但被录取并按时注册可享<b>学位补贴</b>（2026–2027 学年共 71 所受委托小学）</td></tr>
+          </tbody>
+        </table>
+        <p class="note"><b>例外</b>：民办学校的「公办班」——龙岭学校公办班、百外世纪小学公办班——列在公办段落里，<b>有正式招生地段</b>，并参与共享学区，不能按「民办全区可选」处理。</p>
+      </div>
+    </details>
+
+    <details class="rule" id="r-paper">
+      <summary>材料：居住四选一 + 社保 + 居住证</summary>
+      <div class="body">
+        <table>
+          <thead><tr><th>材料</th><th>要求</th></tr></thead>
+          <tbody>
+            <tr><td>产权证明</td><td>父母单独所有，或共有且份额 &gt;50%；祖辈房产按<b>特殊住房</b>算积分</td></tr>
+            <tr><td>房屋租赁凭证</td><td>须在龙岗区房屋租赁部门办理；整套租住；租期覆盖到入学年 9 月 30 日；<b>备案时间须在前一年 8 月 31 日及以前</b></td></tr>
+            <tr><td>特殊住房</td><td>祖屋 / 军产房 / 集资房 / 自建房 / 集体宿舍，需对应证明，并到校<b>现场验核原件</b></td></tr>
+            <tr><td>人口居住登记</td><td>租住无产权房屋时使用；<b>登记日期须在前一年 8 月 31 日及以前</b>；不计居住加分</td></tr>
+            <tr><td>社保</td><td>非深户：养老 + 医疗同时缴交，连续满 1 年</td></tr>
+            <tr><td>居住证</td><td>非深户：报名时须在有效期内</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="rule" id="r-fail">
+      <summary>一票否决：踩中就没有报名资格</summary>
+      <div class="body">
+        <ol>
+          <li>租赁凭证备案时间晚于前一年 8 月 31 日；</li>
+          <li>租赁凭证租期没有覆盖到入学年 9 月 30 日；</li>
+          <li>人口居住登记日期晚于前一年 8 月 31 日；</li>
+          <li>住房地址<b>不在第一志愿学校的招生地段内</b>；</li>
+          <li>非深户社保不满 1 年、只缴一个险种、或中途断缴；</li>
+          <li>非深户居住证功能中止或查无此人；</li>
+          <li>证件内容与网报信息不一致（含居住地址与居住登记不一致）；</li>
+          <li>已在任何学校（含民办）读过小一；</li>
+          <li>全部志愿填民办时，仍未提供龙岗区范围内的合法住房材料。</li>
+        </ol>
+        <p class="note"><b>学位房锁定</b>：公办学校全部实行学位房锁定，小一锁定 6 年，一套房仅限同一家庭的孩子使用。买二手房或租房前务必先查该房是否被占用。</p>
+      </div>
+    </details>
   </section>
 
 </main>
