@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>龙华区幼升小｜学位类型与积分测算</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6f9f'/%3E%3Cpath d='M8 21h16M10 21V12l6-4 6 4v9' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <b>龙华区幼升小</b>
+    <span class="sub">先类别后积分 · 71 个学区 · 2021–2026 录取线</span>
+  </div>
+  <div class="top-right">
+    <label class="year-pick">学年
+      <select id="yearSel">
+        <option value="2027">2027 学年</option>
+        <option value="2028" selected>2028 学年</option>
+      </select>
+    </label>
+    <a class="other" href="../longgang/">龙岗区 ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="calc" class="on">积分测算</button>
+  <button role="tab" data-tab="schools">学校库</button>
+  <button role="tab" data-tab="map">学区地图</button>
+  <button role="tab" data-tab="rules">入学规则</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ══════════ 积分测算 ══════════ -->
+<section id="tab-calc">
+  <div class="calc-grid">
+    <div class="card form">
+      <h2>学生情况</h2>
+
+      <div class="field">
+        <label>出生日期</label>
+        <input type="date" id="birth" value="2021-12-01">
+        <div class="hint" id="birthHint"></div>
+      </div>
+
+      <div class="field">
+        <label>户籍</label>
+        <div class="seg" id="hukouSeg">
+          <label><input type="radio" name="hukou" value="longhua" checked><span>龙华区户籍</span></label>
+          <label><input type="radio" name="hukou" value="sz"><span>深圳其他区户籍</span></label>
+          <label><input type="radio" name="hukou" value="non"><span>非深户</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>住房类型（学区内）</label>
+        <div class="seg col" id="houseSeg">
+          <label><input type="radio" name="house" value="buy" checked><span>商品房 / 安居商品房（产权 ≥51%）</span></label>
+          <label><input type="radio" name="house" value="native"><span>原著居民住房</span></label>
+          <label><input type="radio" name="house" value="rent"><span>租房，有《房屋租赁凭证》</span></label>
+          <label><input type="radio" name="house" value="public"><span>公共租赁房（有租赁合同）</span></label>
+          <label><input type="radio" name="house" value="other"><span>其他类住房（网格登记 / 自建房 / 军产房 / 集资房 / 小产权房 / 商务公寓 / 集体宿舍）</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f_buy" hidden>
+        <label>房产证（或网签合同）日期</label>
+        <input type="date" id="buyDate">
+        <div class="hint">只有房产证上的日期计分；购房合同本身不积分。</div>
+      </div>
+
+      <div class="field" id="f_rent" hidden>
+        <label>租赁凭证签发日期</label>
+        <input type="date" id="rentDate">
+        <label style="margin-top:10px">租赁有效期截止</label>
+        <input type="date" id="rentEnd">
+        <div class="hint">签发日须在前一年 8/31 及以前，有效期须覆盖到入学年 9/30。</div>
+      </div>
+
+      <div class="field" id="f_other" hidden>
+        <label>其他类住房取得日期 / 网格登记日期</label>
+        <input type="date" id="otherDate">
+        <div class="hint">其他类住房<b>不加居住分</b>，只能靠户籍分（深户）或社保 + 居住证（非深户）。</div>
+      </div>
+
+      <div class="field" id="f_move">
+        <label>父母入深圳户籍时间（取最长一方）</label>
+        <input type="date" id="moveDate">
+        <div class="hint">深户必填；非深户若父母一方是深户，也可用它替代居住证时间。</div>
+      </div>
+
+      <div class="field" id="f_social" hidden>
+        <label>社保：养老 + 医疗<b>同时缴交</b>的月数</label>
+        <input type="number" id="socialMonths" min="0" max="400" step="1" placeholder="如 93">
+        <label style="margin-top:10px">居住证已持证月数</label>
+        <input type="number" id="permitMonths" min="0" max="400" step="1" placeholder="如 60">
+        <label class="chk"><input type="checkbox" id="socialOk" checked> 养老与医疗一直同时缴交（补缴月份不计）</label>
+        <label class="chk"><input type="checkbox" id="socialOngoing" checked> 按继续缴交到积分截止日估算</label>
+        <label class="chk"><input type="checkbox" id="hasSzParent"> 父母一方是深户，按入深户时间算居住分</label>
+      </div>
+
+      <div class="field">
+        <label class="chk"><input type="checkbox" id="uni"> 我要申请<b>民治大学区</b>的 5 所小学</label>
+        <div class="hint">勾选后按 A1/A2/B1/B2/C1/C2/D1/D2 类别判定，非深户另需「在龙华居住满 1 年 + 社保满 1 年」。</div>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>测算结果</h2>
+      <div id="checks" class="checks"></div>
+      <div class="tier-box">
+        <div class="tier-name"><b id="tierNo">—</b><span id="tierDesc"></span></div>
+        <div class="score-big"><b id="total">—</b><span>分</span></div>
+      </div>
+      <div id="uniNote"></div>
+      <table class="kv-table"><tbody id="breakdown"></tbody></table>
+      <h3>按你的类别与积分，各校是什么情况</h3>
+      <div id="matches" class="matches"></div>
+      <p class="note">判定口径：龙华<b>先类别后积分</b>。你的类别优于该校去年录到的最低类别 → 肯定进；相同 → 比积分；劣于 → 进不去（分数再高也没用）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 学校库 ══════════ -->
+<section id="tab-schools" hidden>
+  <div class="card">
+    <div class="filters">
+      <input type="search" id="q" placeholder="搜校名 / 小区 / 招生范围">
+      <select id="fKind">
+        <option value="">公办 + 民办</option>
+        <option value="公办">只看公办</option>
+        <option value="民办">只看民办</option>
+      </select>
+      <select id="fStreet"><option value="">全部街道</option></select>
+      <select id="fScope">
+        <option value="">全部接受类型</option>
+        <option value="mine">只看我能报的</option>
+        <option value="1-6类">1-6类</option>
+        <option value="AD">A-D类（大学区）</option>
+      </select>
+      <select id="fSort">
+        <option value="score">按 2026 分数 ↓</option>
+        <option value="score-asc">按 2026 分数 ↑</option>
+        <option value="tier">按 2026 最低类别</option>
+        <option value="street">按街道</option>
+      </select>
+    </div>
+    <p class="note" id="schoolCount"></p>
+    <div class="table-wrap">
+      <table class="schools">
+        <thead><tr>
+          <th>街道</th><th>性质</th><th>补贴</th><th>学校 / 学区</th><th class="num">班</th><th>接受类型</th>
+          <th class="num">2026</th><th class="num">2025</th><th class="num">2024</th><th class="num">2023</th>
+        </tr></thead>
+        <tbody id="schoolRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="card detail" id="schoolDetail" hidden></aside>
+</section>
+
+<!-- ══════════ 学区地图 ══════════ -->
+<section id="tab-map" hidden>
+  <div class="map-layout" id="mapLayout">
+    <div class="card zone-panel">
+      <div class="zone-search">
+        <input type="search" id="zoneQ" placeholder="搜校名 / 小区">
+        <select id="zoneSort">
+          <option value="street">按街道</option>
+          <option value="score-desc">2026 分 ↓</option>
+          <option value="score-asc">2026 分 ↑</option>
+        </select>
+      </div>
+      <div class="zone-chips" id="zoneChips"></div>
+      <ul class="zone-list" id="zoneList"></ul>
+    </div>
+
+    <div class="map-main">
+      <div class="map-bar">
+        <span class="map-mode vec" id="mapMode">矢量图</span>
+        <span class="map-hint" id="mapHint">滚轮缩放 · 拖动平移</span>
+        <span style="flex:1"></span>
+        <a class="official-link" href="https://zsjz.szlhq.gov.cn:8090/visitlhuagbxyxqdt" target="_blank" rel="noopener">官方学区地图 ↗</a>
+        <button type="button" id="zoomIn" title="放大">＋</button>
+        <button type="button" id="zoomOut" title="缩小">－</button>
+        <button type="button" id="zoomReset">复位</button>
+      </div>
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="leaflet-mount" id="leafletMap" hidden></div>
+        <div class="map-loading" id="mapLoading" hidden>正在加载底图…</div>
+      </div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note">龙华的学区会<b>重叠</b>：一片地可能同属 2–3 个学区（共享学区 / 大学区）。点地图或输地址时，凡命中的学区都会列出来。</p>
+    </div>
+
+    <aside class="card map-side" id="mapDetail">
+      <p class="muted">点一个学区，或在地图上点击任意位置。</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ 入学规则 ══════════ -->
+<section id="tab-rules" hidden>
+  <div class="rule-nav">
+    <a href="#r-who">招生对象</a><a href="#r-clock">两套时钟</a><a href="#r-type">六类</a>
+    <a href="#r-score">积分</a><a href="#r-wish">志愿</a><a href="#r-admit">录取</a>
+    <a href="#r-uni">大学区</a><a href="#r-trap">隐形条件</a><a href="#r-pub">民办</a>
+  </div>
+
+  <details class="rule" id="r-who" open>
+    <summary>一、谁能申请</summary>
+    <div class="body">
+      <p>年满六周岁（<b id="r-birth">2022-08-31</b> 及此日前出生），在龙华区居住，且符合下列之一：</p>
+      <ol>
+        <li>深圳市户籍儿童；</li>
+        <li>父母（或法定监护人）一方具有深圳户籍，或持有<b>具有使用功能</b>《深圳经济特区居住证》的非深户籍儿童；</li>
+        <li>享受优待政策人员子女；港澳台籍、外籍按对应材料清单执行。</li>
+      </ol>
+      <p class="note">非深户的社保必须<b>养老 + 医疗同时缴交</b>；只缴一个险种不符合条件。</p>
+    </div>
+  </details>
+
+  <details class="rule" id="r-clock" open>
+    <summary>二、两套时钟：积分算到 3/31，材料卡在前一年 8/31</summary>
+    <div class="body">
+      <p>下表按当前选择的 <b id="r-clockyear">2028 学年</b>：</p>
+      <table>
+        <thead><tr><th></th><th>积分时钟</th><th>资格时钟</th></tr></thead>
+        <tbody>
+          <tr><td>用途</td><td>加分算到哪一天</td><td>住房材料最晚什么时候办好</td></tr>
+          <tr><td>截止日</td><td><b id="r-scorecut">2028-03-31</b></td><td><b id="r-qualcut">2027-08-31</b></td></tr>
+          <tr><td>管什么</td><td>房产证日期、租赁凭证签发日、社保月数、居住证月数、入深户时间</td><td>租赁凭证签发日、网格居住登记日</td></tr>
+          <tr><td>错过后果</td><td>少加分</td><td><b>没有公办申请资格</b></td></tr>
+        </tbody>
+      </table>
+      <p class="note">租赁凭证还要「活到 9 月 30 日」：截止有效期须在 <b id="r-rentto">2028-09-30</b> 及以后；续签的，签发日与旧证截止日间隔不得超过 30 天。</p>
+      <p class="note">2027 学年的登记截止日（2026-08-31）是官方写明的；2028 按同一规律外推。</p>
+    </div>
+  </details>
+
+  <details class="rule" id="r-type">
+    <summary>三、六个学位类型（硬优先级）</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>类型</th><th>户籍</th><th>住房</th><th>基础分</th></tr></thead>
+        <tbody>
+          <tr><td><b>第一类</b></td><td>龙华区户籍</td><td>学区内商品房 / 原著居民住房 / 安居商品房</td><td>60</td></tr>
+          <tr><td>第二类</td><td>深圳其他区户籍</td><td>同上</td><td>60</td></tr>
+          <tr><td>第三类</td><td>龙华区户籍</td><td>学区内租房 / 公共租赁房 / 其他类住房</td><td>60</td></tr>
+          <tr><td>第四类</td><td>深圳其他区户籍</td><td>同上</td><td>60</td></tr>
+          <tr><td>第五类</td><td>非深户籍</td><td>学区内商品房 / 原著居民住房 / 安居商品房</td><td>60</td></tr>
+          <tr><td>第六类</td><td>非深户籍</td><td>学区内租房 / 公共租赁房 / 其他类住房</td><td>60</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><b>基础分恒为 60</b>，与类别无关。类别决定排队顺序，积分只在同一类别内部比较。</p>
+    </div>
+  </details>
+
+  <details class="rule" id="r-score">
+    <summary>四、加分：0.1 分 / 月，不封顶</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>对象</th><th>加分项</th><th>依据</th><th>分值</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">深户<br>（一至四类）</td><td>居住</td><td>商品房按房产证购买日；租房按租赁凭证签发日。<b>其他类住房不加分</b>，购房合同不积分</td><td>0.1/月</td></tr>
+          <tr><td>户籍</td><td>父母入深圳户籍时间最长的一方</td><td>0.1/月</td></tr>
+          <tr><td rowspan="2">非深户<br>（五、六类）</td><td>社保</td><td>养老 + 医疗同时缴交的月数，取最长一方；补缴不计</td><td>0.1/月</td></tr>
+          <tr><td>居住证</td><td>居住证持证时间最长的一方；一方是深户的可改按其入深户时间</td><td>0.1/月</td></tr>
+        </tbody>
+      </table>
+      <p class="note">父母双方<b>不叠加</b>，都取最长一方。积分截止 <b>3 月 31 日</b>。</p>
+    </div>
+  </details>
+
+  <details class="rule" id="r-wish" open>
+    <summary>五、志愿：深户 1 个公办，非深户 1 公办 + 2 民办</summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>身份</th><th>志愿构成</th></tr></thead>
+        <tbody>
+          <tr><td>深圳户籍</td><td><b>只填 1 个</b>学区内公办志愿（服从调剂可被协调到本街道其他学校）</td></tr>
+          <tr><td>非深户籍</td><td>第一志愿 = 学区内公办；第二、三志愿 = <b>本街道民办</b></td></tr>
+          <tr><td>大学区（民治）</td><td>2 所公办 + 1 所民办（分流）</td></tr>
+        </tbody>
+      </table>
+      <p>一个身份证号只能申请一所学校；填不符合招生范围的学校是无效申请。</p>
+      <p><b>提前志愿</b>：民办先录；未录则退回公办排序；7 月 15 日前可到第一志愿公办校取消。</p>
+    </div>
+  </details>
+
+  <details class="rule" id="r-admit" open>
+    <summary>六、录取：先类别后积分</summary>
+    <div class="body">
+      <ol>
+        <li>按第一类 → 第六类依次录取，同一类别内按积分从高到低，录满为止。</li>
+        <li>同分排序：深户按<b>另一方监护人</b>入深户时间；非深户按另一方监护人居住证办理时间。</li>
+        <li>未被录取的，由教育主管部门按学位类型统筹分流，<b>原类型与积分不变</b>。</li>
+        <li>已被录取但放弃学位的，区教育局<b>不再安排</b>，该校空余学位也不补录。</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="rule" id="r-uni">
+    <summary>七、大学区（民治街道 5 所小学）</summary>
+    <div class="body">
+      <p>民治中学教育集团小学部（原民顺）、民新学校、实验学校教育集团（小学部）、深圳高级中学（集团）北校区、教科院附属实验学校。</p>
+      <table>
+        <thead><tr><th>类别</th><th>学片</th><th>户籍</th><th>住房</th></tr></thead>
+        <tbody>
+          <tr><td><b>A1</b></td><td>单片区</td><td>深圳户籍</td><td>学区内商品房</td></tr>
+          <tr><td>A2</td><td>大学区</td><td>深圳户籍</td><td>学区内商品房</td></tr>
+          <tr><td><b>B1</b></td><td>单片区</td><td>深圳户籍</td><td>学区内租房</td></tr>
+          <tr><td>B2</td><td>大学区</td><td>深圳户籍</td><td>学区内租房</td></tr>
+          <tr><td><b>C1</b></td><td>单片区</td><td>非深户籍</td><td>学区内商品房</td></tr>
+          <tr><td>C2</td><td>大学区</td><td>非深户籍</td><td>学区内商品房</td></tr>
+          <tr><td><b>D1</b></td><td>单片区</td><td>非深户籍</td><td>学区内租房</td></tr>
+          <tr><td>D2</td><td>大学区</td><td>非深户籍</td><td>学区内租房</td></tr>
+        </tbody>
+      </table>
+      <p class="note">录取顺序 A1 → A2 → B1 → B2 → C1 → C2 → D1 → D2：<b>同一大类的「单片区」排在「大学区」之前</b>，哪怕后者积分更高。</p>
+      <p class="note">两个公办志愿都没填单校划片范围内的学校，视为<b>不参与单校划片排序</b>。非深户另需「在龙华居住满 1 年 + 社保满 1 年」（算到 3/31）。</p>
+    </div>
+  </details>
+
+  <details class="rule" id="r-trap" open>
+    <summary>八、最容易踩的坑</summary>
+    <div class="body">
+      <ul>
+        <li><b>积分高不能跨类别。</b>五类 100 分排在六类 60 分之前。</li>
+        <li><b>其他类住房不加居住分</b>——包括网格居住登记、商务公寓、自建房、军产房、集资房、小产权房、集体宿舍。</li>
+        <li><b>购房合同不积分</b>，只认房产证（或网签合同）上的日期。</li>
+        <li><b>租赁凭证两个条件缺一不可</b>：签发日 ≤ 前一年 8/31，有效期 ≥ 入学年 9/30。</li>
+        <li>用网格登记申请，必须在前一年 8/31 前登记，且要有《出租房学位申请锁定知情同意书》，否则<b>没有公办资格</b>。</li>
+        <li><b>原著居民住房</b>在加分表里没有对应的计分依据，实务上只有基础分 + 户籍分（推断，建议向学校确认）。</li>
+        <li>学位房锁定：小学 6 年，同一套房只允许一户。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="rule" id="r-pub">
+    <summary>九、民办：不划学区，但仍按类型 + 积分录</summary>
+    <div class="body">
+      <p>民办与公办<b>同平台、同步招生、同步录取</b>，不得自行招生、不得超计划。民办<b>没有招生地段</b>，但录取<b>照样按「学位类型 + 积分」</b>——差别在排队方式：</p>
+      <ul>
+        <li><b>提前志愿</b>（先录的民办）：按学位类型和积分依次录取，录满计划为止；未录上的退回公办志愿排序。</li>
+        <li><b>非深户第 2、3 志愿</b>只能填<b>本街道民办</b>：第一志愿公办没录上，按积分从高到低录第二志愿，依次类推。</li>
+        <li>三个志愿都没录上的，由教育局统筹到区内有空余学位的民办，按积分录满为止。</li>
+        <li>首轮未录满的民办，<b>7 月 31 日</b>开第二轮补录，同样按积分高低录。</li>
+      </ul>
+      <p>民办不公布逐校录取线，也不公开班数计划——所以学校库里民办没有分数。只有<b>受委托</b>民办有学位补贴（2026–2027 共 22 所）；未受委托的只有「两免」补助。</p>
+      <div id="privList" class="priv-list"></div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>数据来源：龙华区教育局 2026 年招生文件（积分办法 / 大学区方案 / 招生范围一览表 / 招生计划）、学区电子地图、深圳本地宝。2021–2025 录取线为第三方拼合，<b>区教育局不发布逐校线</b>。</p>
+  <p>本页为民间整理，非官方；录取以区教育局与学校公布为准。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
