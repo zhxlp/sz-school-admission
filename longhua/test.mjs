@@ -19,8 +19,14 @@ await page.waitForTimeout(400);
 // ── 1. 基本 ──
 ok('标题', (await page.title()).includes('龙华'));
 ok('数据 71 个学区', await page.evaluate(() => window.LH.zones.length === 71));
+ok('默认：非深户 + 网格登记（其他类）', await page.evaluate(() =>
+  document.querySelector('input[name="hukou"]:checked').value === 'non' &&
+  document.querySelector('input[name="house"]:checked').value === 'other'));
 
 // ── 2. 一类场景：龙华户籍 + 商品房 ──
+await page.click('input[name="hukou"][value="longhua"]');
+await page.click('input[name="house"][value="buy"]');
+await page.waitForTimeout(200);
 await page.fill('#buyDate', '2019-06-01');
 await page.fill('#moveDate', '2015-01-01');
 await page.waitForTimeout(250);
