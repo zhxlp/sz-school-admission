@@ -51,6 +51,8 @@ header { background: var(--card); border-bottom: 1px solid var(--line); }
   .head { gap: 10px; }
   .head-links { margin-left: auto; }
   .other { padding: 5px 8px; font-size: 12.5px; }
+  /* 窄屏只留「首页」，跨区链接回首页点（与龙华、光明一致） */
+  .head-links .other + .other { display: none; }
 }
 .year-switch button {
   border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 14px;
@@ -74,7 +76,7 @@ section[hidden] { display: none; }
 .card h2 { margin: 0 0 4px; font-size: 15px; }
 .card h2 + .sub { margin: 0 0 16px; color: var(--ink-3); font-size: 12.5px; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- 表单 ---------- */
 .field { margin-bottom: 14px; }

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光明区幼升小｜八类积分与学区查询</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <b>光明区幼升小</b>
+    <span class="sub">八类学位类型 · 67 所小学（含民办） · 2026 模拟录取</span>
+  </div>
+  <div class="top-right">
+    <div class="year-switch" role="group" aria-label="目标学年">
+      <button type="button" data-year="2027" aria-pressed="false">2027 学年</button>
+      <button type="button" data-year="2028" aria-pressed="true">2028 学年</button>
+    </div>
+    <a class="other" href="../index.html">首页</a>
+    <a class="other" href="../longgang/index.html">龙岗区 ↗</a>
+    <a class="other" href="../longhua/index.html">龙华区 ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="calc" class="on">积分测算</button>
+  <button role="tab" data-tab="schools">学校库</button>
+  <button role="tab" data-tab="map">学区地图</button>
+  <button role="tab" data-tab="rules">入学规则</button>
+</nav>
+
+<main class="wrap">
+<!-- ══════════ 积分测算 ══════════ -->
+<section id="tab-calc">
+  <div class="calc-grid">
+    <div class="card">
+      <h2>学生与家庭情况</h2>
+      <p class="sub">光明按<b>八类</b>排：先类别、再积分；类别由「户籍 × 住房」决定，住房要在<b>第一志愿学校的学区</b>内。</p>
+
+      <div class="field">
+        <label for="birth">儿童出生日期</label>
+        <input type="date" id="birth" value="2021-12-01">
+        <p class="hint" id="birthHint"></p>
+      </div>
+
+      <div class="field">
+        <label>户籍</label>
+        <div class="seg" id="segHukou">
+          <label><input type="radio" name="hukou" value="gm_in"><span>光明户籍（在学区内）</span></label>
+          <label><input type="radio" name="hukou" value="gm_out"><span>光明户籍（不在学区内）</span></label>
+          <label><input type="radio" name="hukou" value="sz"><span>深圳其他区户籍</span></label>
+          <label><input type="radio" name="hukou" value="non" checked><span>非深户</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>住房类型（第一志愿学校学区内）</label>
+        <div class="seg col" id="segHouse">
+          <label><input type="radio" name="house" value="buy"><span>合法产权房（监护人产权 &gt; 50%）</span></label>
+          <label><input type="radio" name="house" value="rent"><span>租房：红本《房屋租赁凭证》/ 公租房合同（计分）</span></label>
+          <label><input type="radio" name="house" value="reg" checked><span>无红本：居住信息登记 / 祖屋 / 自建房 / 集资房 / 商务公寓（可申请，<b>不积分</b>）</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f_buy" hidden>
+        <label for="buyDate">购房日期（合同备案日 / 不动产权证登记日）</label>
+        <input type="date" id="buyDate">
+        <label class="chk"><input type="checkbox" id="contractOk" checked> 购房合同已备案，且约定交付不晚于入学当年 12 月 31 日</label>
+      </div>
+
+      <div class="field" id="f_rent">
+        <label for="rentDate">《房屋租赁凭证》（红本）发证日 / 政策性住房协议签订日</label>
+        <input type="date" id="rentDate">
+        <label for="rentEnd" style="margin-top:8px;display:block">租期有效期至</label>
+        <input type="date" id="rentEnd">
+      </div>
+
+      <div class="field" id="f_reg" hidden>
+        <label for="regDate">居住信息登记日期（或居委会证明的入住时间）</label>
+        <input type="date" id="regDate">
+        <p class="hint">城中村、无产权房常见这一种：不用红本，<b>登记满一年就能申请，但住房不加分</b>。深户当年 4/30 前登记，非深户前一年 4/30 前登记。非深户报名时还要上传「深圳经济特区居住登记查询单」。</p>
+      </div>
+
+      <div class="field">
+        <label for="moveDate">父母一方迁入深圳时间</label>
+        <input type="date" id="moveDate">
+        <p class="hint">深户计「入户时长」加分；非深户若一方是深户，用它替代居住证。</p>
+      </div>
+
+      <div class="field" id="f_non">
+        <label>非深户社保与居住证</label>
+        <label class="chk"><input type="checkbox" id="socialOK" checked> <span id="socialReq">社保从规定月份起养老 + 医疗连续缴交（断缴、补缴不计）</span></label>
+        <div class="pair">
+          <div>
+            <label for="socialStart">社保起缴年月</label>
+            <input type="month" id="socialStart">
+          </div>
+          <div>
+            <label for="socialMonths">社保累计月数（今天的）</label>
+            <input type="number" id="socialMonths" min="0" max="480" placeholder="填今天的累计月数">
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="socialOngoing" checked> 继续缴交到 4/30（自动补上还差的月份）</label>
+        <p class="hint">填<b>今天的</b>累计月数即可（社保 App 里能看到）。有断缴、补缴的也按实际累计月数填，比按起缴年月折算准。</p>
+        <div class="pair">
+          <div>
+            <label for="permitMonths">居住证持证月数（今天的）</label>
+            <input type="number" id="permitMonths" min="0" max="480" placeholder="填今天的持证月数">
+          </div>
+          <div>
+            <label for="permitEnd">居住证有效期至</label>
+            <input type="date" id="permitEnd">
+          </div>
+        </div>
+        <p class="hint" id="permitHint">光明的居住证只分「有效 / 无效」和双居住证固定 +1，持证多久不计分。</p>
+        <label class="chk"><input type="checkbox" id="permitBoth"> 父母双方均持有效居住证（+1 分）</label>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>测算结果</h2>
+      <div id="checks" class="checks"></div>
+      <div id="tierBox" class="tier-box">
+        <div class="tier-no" id="tierNo">—</div>
+        <div class="tier-desc" id="tierDesc"></div>
+        <div class="tier-score"><b id="total">—</b><span>分</span></div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <p class="note" id="calcNote">光明不公布最终录取线，下面的「能报哪些」按 2026 年 6 月 21 日的<b>模拟录取</b>对比，仅供定位冷热。</p>
+      <div class="matches" id="matches"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 学校库 ══════════ -->
+<section id="tab-schools" hidden>
+  <div class="card">
+    <div class="filters">
+      <input type="search" id="q" placeholder="搜校名 / 社区 / 地址">
+      <select id="fKind">
+        <option value="">公办 + 民办</option>
+        <option value="公办">只看公办</option>
+        <option value="民办">只看民办</option>
+      </select>
+      <select id="fStreet"><option value="">全部街道</option></select>
+      <select id="fSort">
+        <option value="sim">按模拟录取类别 → 分数</option>
+        <option value="sim-score">按 2026 模拟分数 ↓（仅同类别可比）</option>
+        <option value="street">按街道</option>
+        <option value="classes">按班数 ↓</option>
+      </select>
+    </div>
+    <p class="note" id="schoolCount"></p>
+    <div class="table-wrap">
+      <table class="schools">
+        <thead><tr>
+          <th>街道</th><th>性质</th><th>补贴</th><th>学校 / 学区</th>
+          <th class="num">班</th><th>招生学区（社区）</th><th class="num">2026 模拟</th><th class="num">学费/学期</th>
+        </tr></thead>
+        <tbody id="schoolRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="card detail" id="schoolDetail" hidden></aside>
+</section>
+
+<!-- ══════════ 学区地图 ══════════ -->
+<section id="tab-map" hidden>
+  <div class="map-layout" id="mapLayout">
+    <div class="card zone-panel">
+      <div class="zone-search">
+        <input type="search" id="zoneQ" placeholder="搜校名 / 社区">
+        <select id="zoneSort">
+          <option value="street">按街道</option>
+          <option value="sim">2026 模拟类别</option>
+          <option value="classes">班数 ↓</option>
+        </select>
+      </div>
+      <div class="zone-chips" id="zoneChips"></div>
+      <ul class="zone-list" id="zoneList"></ul>
+    </div>
+
+    <div class="map-main">
+      <div class="map-bar">
+        <span class="map-mode vec" id="mapMode">矢量图</span>
+        <span class="map-hint" id="mapHint">滚轮缩放 · 拖动平移</span>
+        <span style="flex:1"></span>
+        <a class="official-link" href="https://zsxt.szgm.gov.cn:8443/visitgmgbxyxqdt" target="_blank" rel="noopener">官方学区地图 ↗</a>
+        <button type="button" id="zoomIn" title="放大">＋</button>
+        <button type="button" id="zoomOut" title="缩小">－</button>
+        <button type="button" id="zoomReset">复位</button>
+      </div>
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="leaflet-mount" id="leafletMap" hidden></div>
+        <div class="map-loading" id="mapLoading" hidden>正在加载底图…</div>
+      </div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note">光明的学区按<b>社区</b>划分，同一社区属于多所学校，多边形大量重叠——点任何位置都会列出全部候选。楼村第四、塘尾第二、玉成三所 2026 新校官方地图还没画，只能看社区文字。</p>
+    </div>
+
+    <aside class="card map-side" id="mapDetail">
+      <p class="muted">点一个学区，或在地图上点击任意位置。</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ 入学规则 ══════════ -->
+<section id="tab-rules" hidden>
+  <div class="rules">
+    <details class="rule" open>
+      <summary>一、谁可以申请</summary>
+      <div class="body">
+        <p>小一须 <b>2020 年 8 月 31 日及以前出生</b>（按入学年倒推 6 周岁）。满足其一：深圳户籍；享受教育优待政策人员子女；父母一方为深户的非深户；父母一方持有效深圳居住证、在深居住满 1 年且连续参保（养老 + 医疗）满 1 年的非深户。</p>
+        <p>台湾地区户籍与深圳其他区户籍同等待遇；非深户含港澳户籍。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>二、八类学位类型与基础分</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>类别</th><th>条件</th><th>基础分</th></tr>
+          <tr><td>一类</td><td>学区内光明户籍 + 学区内合法产权房（产权 &gt; 50%，户籍与居住一致）</td><td>90</td></tr>
+          <tr><td>二类</td><td>学区内光明户籍 + 学区内租房 / 其他住房</td><td>80</td></tr>
+          <tr><td>三类</td><td>非学区内光明户籍 + 学区内合法产权房</td><td>70</td></tr>
+          <tr><td>四类</td><td>非学区内光明户籍 + 学区内租房 / 其他住房</td><td>60</td></tr>
+          <tr><td>五类</td><td>深圳其他区户籍 + 学区内合法产权房</td><td>50</td></tr>
+          <tr><td>六类</td><td>深圳其他区户籍 + 学区内租房 / 其他住房</td><td>40</td></tr>
+          <tr><td>七类</td><td>非深户 + 学区内合法产权房</td><td>30</td></tr>
+          <tr><td>八类</td><td>非深户 + 学区内租房 / 其他住房</td><td>20</td></tr>
+        </table>
+        <p class="note">「学区内」指<b>第一志愿学校</b>的招生学区——换志愿可能连类别一起变。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>三、加分：0.1 分/月，不封顶</summary>
+      <div class="body">
+        <ul>
+          <li><b>入户时长</b>（一至六类）：父母一方迁入深圳起算。</li>
+          <li><b>居住 / 住房时长</b>：产权房从购房合同备案日或不动产权证登记日起算；租房从《房屋租赁凭证》（红本）发证日或政策性住房协议日起算，承租人须为监护人；祖屋、自建房、集资房按居委会证明或水电煤气单。</li>
+          <li><b>无红本不积分</b>：只有居住信息登记、无产权房、商务公寓、祖父母房的，<b>可以申请但不计住房分</b>（0 分）。城中村自建房要《深圳市农村城市化历史遗留违法建筑普查申报收件回执》+ 居委会证明；祖屋、集资房要居委会证明。</li>
+          <li><b>租赁材料不是必须的</b>：2020 年起光明统一核验居住登记信息判断是否在学区内，没有红本也能申请；能提供红本或公租房合同的才加分。不能用户主自签的合同；报名还要上传房主同意的《光明区学位申请房锁定知情诚信书》。</li>
+          <li><b>社保加分</b>（七、八类）：养老 + 医疗同时缴交的月数，补缴不计。填「社保累计月数」比按起缴年月折算准，有断缴、补缴时按社保记录的实际月数填。</li>
+          <li><b>双居住证</b>（七、八类）：父母双方均持有效居住证（或一方居住证 + 另一方深户），固定 <b>+1 分</b>。</li>
+          <li><b>居住证不计月数</b>（与龙华不同）：光明只看报名时是否有效——有效才能申请，双方都有才有那 1 分；持证多久不加分。</li>
+        </ul>
+        <p>尾数：超过 15 天按 1 个月、不满 15 天按半个月；积分截止到入学当年 <b>4 月 30 日</b>。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>四、资格截止：深户与非深户差一年</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>材料</th><th>深户 / 台湾籍</th><th>非深户</th></tr>
+          <tr><td>租房凭证备案日</td><td>当年 4/30 前</td><td><b>前一年 4/30 前</b></td></tr>
+          <tr><td>租期有效期</td><td colspan="2">至当年 9/30 以后</td></tr>
+          <tr><td>居住信息登记</td><td>当年 4/30 前</td><td>前一年 4/30 前，且实际居住满 1 年</td></tr>
+          <tr><td>社保</td><td>不要求</td><td>前一年 5 月起连续缴养老 + 医疗</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>五、志愿：三个，第三个必须民办</summary>
+      <div class="body">
+        <ul>
+          <li>第一、第二志愿可填公办或民办；<b>第三志愿必须是民办</b>，不填无效。</li>
+          <li>公办按招生学区填报；民办面向<b>光明区全域</b>，不得招非光明区居住的儿童。</li>
+          <li>第一志愿信息用于计算学位类别和积分，并作为录取依据。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>六、录取：类别积分优先，依照志愿顺序</summary>
+      <div class="body">
+        <ol>
+          <li>全体按第一类 → 第八类排序，同类别按积分从高到低；</li>
+          <li>逐人检索<b>第一、第二志愿</b>，录到仍有空位的学校；</li>
+          <li>两志愿都满 → 公办补充录取：8/4–8/6 重填第一志愿，按类别积分录；</li>
+          <li>再按第三志愿（民办）录取；仍未录取的 8/11–8/17 到民办线下登记，<b>按登记先后</b>录取。</li>
+        </ol>
+        <p>同分比较：志愿顺序 → 深户比入深户时间 / 非深户比社保累计 → 光明居住时间 → 抽签。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>七、学区：社区制，一址多校</summary>
+      <div class="body">
+        <p>公办小学学区写的是<b>社区名单</b>。一个社区常被 10 所以上学校共享（科韵、荔湖、楼村各 12 所），所以同一地址通常能选多所公办——选哪所当第一志愿，就按哪个学区算类别。</p>
+        <p>官方学区地图 48 个多边形是「社区并集」，大量重叠，只能用来列候选，不能「点到即定校」。地图数据停在 2023 年，三所 2026 新校没有边界。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>八、最容易踩的坑</summary>
+      <div class="body">
+        <ul>
+          <li>第三志愿不填民办 → 志愿表无效。</li>
+          <li>非深户租赁备案晚于前一年 4/30 → 没有资格（比深户早整整一年）。</li>
+          <li>商务公寓按「其他住房」申请，<b>不积分</b>。</li>
+          <li>产权不足 50% 不能按产权房算，掉到租房档。</li>
+          <li>类别以申请时核定为准，学校初审后不再变更。</li>
+          <li>一套房只允许一户申请，小学学位锁定 6 年。</li>
+          <li>民办补录按<b>到校登记先后</b>，不是按积分，也不是抽签。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>九、民办与学位补贴</summary>
+      <div class="body">
+        <p>2026 年 11 所民办招小一，共 74 班 3,042 个学位；受委托学校 <b>12 所</b>（多的一所耀华外国语无小一计划）。第一志愿直接选民办并录取的，可享受学位补贴；未受委托的只有「两免」。</p>
+        <p>学费（小学学杂费/学期）：公明中英文 14,000、清一 9,200、精华 8,900（小一至小四）、尔雅 6,900、诚铭 6,000、凤凰培英 5,500、民众 4,850、博华 4,700、春蕾 4,700、培英 4,600、英才 4,500。</p>
+        <p>2026 年第三志愿录完后，10 所民办仍有空位，只有培英文武录满。</p>
+        <div id="privList" class="priv-list"></div>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>十、2026 年录取线：官方没有最终线</summary>
+      <div class="body">
+        <p>区教育局只在报名期间公布<b>模拟录取</b>（6/17、6/19、6/21 三个时点），并明确写「不是最终录取积分线」。最终结果只在录取后由学校门口张榜，不公开发布。</p>
+        <p>所以本页所有「分数」都是 6/21 模拟值，只能看冷热，不能当门槛承诺。</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>数据来源：光明区教育局 2026 年招生文件（积分办法 / 学区方案 / 招生计划 / 模拟录取 / 收费）、学区电子地图；2026 模拟录取为官方 6 月 21 日快照，非最终线。</p>
+  <p>本页为民间整理，非官方。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
