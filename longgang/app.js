@@ -554,7 +554,9 @@
   }
 
   function showZone(id, hitPoint) {
-    document.querySelectorAll("#map svg path").forEach(p => p.classList.remove("sel"));
+    document.querySelectorAll("#map path").forEach(p => p.classList.remove("sel"));
+    // 手动点选时，把上一次「经纬度命中」的红色标记也清掉；judge 结果本身由 hitPoint 传入
+    if (!hitPoint) document.querySelectorAll("#map path.hit").forEach(p => p.classList.remove("hit"));
     const p = document.querySelector(`#map path[data-id="${id}"]`);
     if (p) p.classList.add("sel");
 
@@ -597,7 +599,7 @@
     const lon = parseFloat($("plon").value), lat = parseFloat($("plat").value);
     if (isNaN(lon) || isNaN(lat)) { alert("请填写经纬度，例如 114.2512 / 22.7201"); return; }
     const [bx, by] = toBD09(lon, lat, $("crs").value);
-    document.querySelectorAll("#map svg path").forEach(p => p.classList.remove("hit", "sel"));
+    document.querySelectorAll("#map path").forEach(p => p.classList.remove("hit", "sel"));
     const hit = ZONES.filter(z => inside(bx, by, z.poly));
     if (!hit.length) {
       $("mapDetail").hidden = false;

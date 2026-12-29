@@ -79,6 +79,29 @@ console.log('   折叠块:', rules.details, '| 目录链接:', rules.navLinks, '
 console.log('   表格:', rules.tables, '| 有 undefined:', rules.bad);
 await p.click('.tabs button[data-tab="calc"]'); await p.waitForTimeout(150);
 
+// 9. 地图高亮：选中新区块时旧高亮必须消失（回归：#map svg path 选择器写错导致清不掉）
+await p.click('.tabs button[data-tab="map"]'); await p.waitForTimeout(600);
+const mapIds = await p.evaluate(() => [...document.querySelectorAll('#map path[data-id]')].slice(0, 2).map(x => x.dataset.id));
+const clickZone = id => p.evaluate(id => document.querySelector(`#map path[data-id="${id}"]`)
+  .dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
+const marks = () => p.evaluate(() => ({
+  sel: [...document.querySelectorAll('#map path.sel')].map(x => x.dataset.id),
+  hit: [...document.querySelectorAll('#map path.hit')].map(x => x.dataset.id),
+}));
+await clickZone(mapIds[0]); await p.waitForTimeout(120);
+const mA = await marks();
+await clickZone(mapIds[1]); await p.waitForTimeout(120);
+const mB = await marks();
+await p.fill('#plon', '114.2512'); await p.fill('#plat', '22.7201');
+await p.click('#doLookup'); await p.waitForTimeout(200);
+const mC = await marks();
+await clickZone(mapIds[0]); await p.waitForTimeout(120);
+const mD = await marks();
+console.log('\n■ 地图高亮');
+console.log('   点 A:', mA.sel, '| 再点 B:', mB.sel, '| 只应剩 B:', mB.sel.length === 1 && mB.sel[0] === mapIds[1]);
+console.log('   经纬度判定:', mC.sel, mC.hit, '| 判定后点 A 应清掉红色:', mD.hit.length === 0);
+await p.click('.tabs button[data-tab="calc"]'); await p.waitForTimeout(150);
+
 for (const [n, r, exp] of cases) {
   console.log('\n■', n, '| 期望:', exp);
   console.log('   实得:', r.total, '|', r.tier);
