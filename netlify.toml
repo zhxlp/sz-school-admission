@@ -1,0 +1,20 @@
+[build]
+  publish = "."
+
+# 少写斜杠时补上，避免 /longgang 直接 404
+[[redirects]]
+  from = "/longgang"
+  to = "/longgang/"
+  status = 301
+  force = true
+
+# 录取线数据每次更新都要立刻生效，别让读者看到旧分数
+[[headers]]
+  for = "/longgang/data.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/longgang/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
