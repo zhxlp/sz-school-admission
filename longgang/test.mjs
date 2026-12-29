@@ -2,8 +2,10 @@ import { chromium } from 'playwright-core';
 const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 const p = await b.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
-await p.goto('file:///Users/ikmak/workspace/zhxlp/幼升小/sites/longgang/index.html');
+await p.goto('file:///Users/ikmak/workspace/zhxlp/幼升小/sz-school-admission/longgang/index.html');
 await p.waitForTimeout(400);
+// 默认学年随生日自动选（2021-12 → 2028），这里固定到 2027 再断言
+await p.click('.year-switch button[data-year="2027"]'); await p.waitForTimeout(150);
 
 const set = async (o) => p.evaluate((o) => {
   const fire = el => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };

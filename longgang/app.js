@@ -587,8 +587,8 @@
     const districts = [...new Set(SCHOOLS.map(s => s.district).filter(Boolean))].sort();
     $("fDistrict").innerHTML += districts.map(x => `<option value="${x}">${x}</option>`).join("");
 
-    // 默认日期（示例）
-    $("birth").value = "2021-05-20";
+    // 默认生日：按这个生日自动选到第一个够年龄的学年
+    $("birth").value = "2021-12-01";
 
     document.querySelectorAll(".year-switch button").forEach(b =>
       b.addEventListener("click", () => switchYear(Number(b.dataset.year))));
@@ -630,7 +630,10 @@
     });
     $("doLookup").addEventListener("click", lookupPoint);
 
-    switchYear(2027);
+    // 默认停在"这个生日最先能报的学年"，避免一进来就是红叉
+    const bd = d($("birth").value);
+    const firstYear = [2027, 2028].find(y => bd <= d(YEARS[y].birthCut)) || 2028;
+    switchYear(firstYear);
     switchTab("calc");
   }
 
