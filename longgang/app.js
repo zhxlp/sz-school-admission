@@ -532,6 +532,27 @@
     return gcj2bd.apply(null, wgs2gcj(lon, lat));
   }
 
+  // 六年走势小图，学校详情与地图侧栏共用
+  function sparkSVG(s, W, H) {
+    W = W || 300; H = H || 92;
+    const vals = YEAR_COLS.map(y => s.scores[y]);
+    const known = vals.filter(v => v != null);
+    if (!known.length) return `<p class="sub" style="margin:10px 0">这所学校没有可用的分数记录</p>`;
+    const min = Math.min(...known), max = Math.max(...known);
+    const span = Math.max(max - min, 1);
+    const padX = 20, padY = 22;
+    const X = i => padX + i * (W - padX * 2) / (YEAR_COLS.length - 1);
+    const Y = v => H - padY - (v - min) / span * (H - padY * 2);
+    let path = "";
+    vals.forEach((v, i) => { if (v != null) path += (path ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); });
+    const dots = vals.map((v, i) => v == null ? "" :
+      `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="#1f6f5c"/>`).join("");
+    const labs = YEAR_COLS.map((y, i) =>
+      `<text x="${X(i).toFixed(1)}" y="${H - 5}" font-size="9" fill="#7b8798" text-anchor="middle">${y.slice(2)}</text>`).join("");
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" style="height:${H}px">
+      <path d="${path}" fill="none" stroke="#1f6f5c" stroke-width="1.8" stroke-linejoin="round"/>${dots}${labs}</svg>`;
+  }
+
   function showZone(id, hitPoint) {
     document.querySelectorAll("#map svg path").forEach(p => p.classList.remove("sel"));
     const p = document.querySelector(`#map path[data-id="${id}"]`);
@@ -540,18 +561,36 @@
     const z = ZONES.find(x => x.id === id);
     const s = byId.get(id);
     const box = $("mapDetail");
-    box.hidden = false;
-    const years = ["2021", "2022", "2023", "2024", "2025", "2026"];
-    const line = s ? `<table><thead><tr><th>学年</th>${years.map(y => `<th class="num">${y}</th>`).join("")}</tr></thead>
-      <tbody><tr><td>录取线</td>${years.map(y => `<td class="num">${s.scores[y] == null ? "—" : fmt(s.scores[y])}</td>`).join("")}</tr></tbody></table>` : "";
-    box.innerHTML = `<div class="card">
-        <h2>${esc(z ? z.name : (s ? s.name : id))}</h2>
-        <p class="sub">${z ? esc(z.addr) + " · 咨询电话 " + esc(z.tel) : "无学区多边形"}</p>
-        ${hitPoint ? `<div class="alert ${hitPoint.ok ? "info" : "bad"}" style="margin-top:10px">
-          输入坐标 ${hitPoint.raw} 落在 <b>${esc(hitPoint.name)}</b> 内</div>` : ""}
-        ${line}
-        ${s && s.note ? `<p class="sub" style="margin-top:10px">${esc(s.note)}</p>` : ""}
-      </div>`;
+    if (!box) return;
+
+    const title = s ? shortName(s) : (z ? z.name : id);
+    const tags = [];
+    if (s) {
+      tags.push(`<span class="tag ${s.type === "民办" ? "priv" : ""}">${esc(s.type || "—")}</span>`);
+      if (s.district) tags.push(`<span class="tag">${esc(s.district)}</span>`);
+      if (SUBSET.has(s.id)) tags.push(`<span class="tag sub">民办补贴</span>`);
+      if (s.status && s.status !== "正常") tags.push(`<span class="tag">${esc(s.status)}</span>`);
+    }
+
+    const grid = s ? `<div class="year-grid">${YEAR_COLS.map(y => {
+      const v = s.scores[y];
+      const txt = v != null ? fmt(v) : (y === "2026" && s.y2026.unfilled ? "未录满" : "—");
+      return `<div><span>${y}</span><b class="${v == null ? "na" : ""}">${txt}</b></div>`;
+    }).join("")}</div>` : "";
+
+    box.innerHTML = `
+      <h3>${esc(title)}</h3>
+      <p class="sub">${tags.join(" ")}</p>
+      ${hitPoint ? `<div class="alert ${hitPoint.ok ? "info" : "bad"}" style="margin:10px 0 0;padding:8px 10px;font-size:12.5px">
+        坐标 ${esc(hitPoint.raw)} 落在本学区</div>` : ""}
+      ${s ? sparkSVG(s) : ""}
+      ${grid}
+      <dl class="kv">
+        ${z ? `<dt>学区地址</dt><dd>${z.addr ? esc(z.addr) : "—"}</dd><dt>咨询电话</dt><dd>${z.tel ? esc(z.tel) : "—"}</dd>`
+            : `<dt>学区</dt><dd>该校没有独立学区多边形</dd>`}
+        ${s && s.y2026.unfilled ? `<dt>2026</dt><dd>未录满，符合条件即可录取</dd>` : ""}
+        ${s && s.note ? `<dt>备注</dt><dd style="color:var(--ink-3);font-size:12px">${esc(s.note)}</dd>` : ""}
+      </dl>`;
   }
 
   function lookupPoint() {

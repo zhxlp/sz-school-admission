@@ -262,10 +262,17 @@
           </button>
         </div>
       </div>
-      <div class="map-wrap"><svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg></div>
-      <div class="legend" id="mapLegend"></div>
+      <div class="map-layout">
+        <div class="map-main">
+          <div class="map-wrap"><svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="legend" id="mapLegend"></div>
+        </div>
+        <aside class="map-side" id="mapDetail">
+          <h3>点击地图上的学区</h3>
+          <p class="sub">这里会显示该校的六年录取线和学区信息；也可以在上面输入经纬度判定。</p>
+        </aside>
+      </div>
     </div>
-    <div class="card" id="mapDetail" hidden></div>
   </section>
 
 </main>

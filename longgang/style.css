@@ -154,6 +154,25 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .kv dd { margin: 0; }
 
 /* ---------- 地图 ---------- */
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+@media (max-width: 1020px) { .map-layout { grid-template-columns: 1fr; } }
+.map-main { min-width: 0; }
+
+.map-side {
+  position: sticky; top: 16px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+  box-shadow: var(--shadow); min-height: 240px;
+}
+.map-side h3 { margin: 0 0 3px; font-size: 15px; line-height: 1.35; }
+.map-side .sub { margin: 0 0 4px; color: var(--ink-3); font-size: 12.5px; }
+.map-side .kv { margin-top: 10px; grid-template-columns: 66px 1fr; font-size: 12.5px; }
+
+.year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0 2px; }
+.year-grid div { background: var(--line-2); border-radius: 8px; padding: 5px 9px; }
+.year-grid span { display: block; font-size: 10.5px; color: var(--ink-3); line-height: 1.4; }
+.year-grid b { font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.year-grid b.na { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+
 .map-wrap { position: relative; background: #fbfcfe; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
 svg.map { display: block; width: 100%; height: auto; touch-action: none; }
 svg.map path { fill: #dbe7f2; stroke: #fff; stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; transition: filter .12s, fill .12s; }
