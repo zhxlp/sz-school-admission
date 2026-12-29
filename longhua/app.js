@@ -29,7 +29,7 @@
     6: "非深户 + 学区内租房 / 公共租赁房 / 其他类住房"
   };
 
-  const state = { year: 2028, tab: "calc", selZone: null, myTier: null, myScore: null, schoolSort: "score" };
+  const state = { year: 2028, tab: "calc", selZone: null, myTier: null, myScore: null, schoolSort: "tier" };
 
   /* ---------------- 工具 ---------------- */
   const $ = id => document.getElementById(id);
@@ -285,7 +285,15 @@
 
     const sort = state.schoolSort;
     const sc = z => { const s = z.scores && z.scores["2026"]; return s && s.v != null ? s.v : null; };
-    const rank = z => { const s = z.scores && z.scores["2026"]; const t = s && parseType(s.t); return t ? t.rank : 99; };
+    // 排序键：普通学区 1–6 类在前，大学区 A/B/C/D 另算排在后面，无分数最末
+    const rank = z => {
+      const s = z.scores && z.scores["2026"];
+      const t = s && parseType(s.t);
+      if (!t) return 99;
+      if (t.family === "norm") return t.rank;
+      if (t.family === "uni") return 10 + t.rank;
+      return 99;
+    };
     rows.sort((a, b) => {
       if (sort === "score") return (sc(b) ?? -1) - (sc(a) ?? -1);
       if (sort === "score-asc") return (sc(a) ?? 999) - (sc(b) ?? 999);
@@ -305,7 +313,7 @@
   function renderSchools() {
     const rows = schoolRowsData();
     const pvYes = PRIVATE.filter(p => p.subsidy).length;
-    $("schoolCount").textContent = `当前 ${rows.length} 所 · 全库 ${SCHOOLS.length} 所（公办 ${ZONES.length}、民办 ${PRIVATE.length}：受委托 ${pvYes}、未受委托 ${PRIVATE.length - pvYes}）。分数＝该校该类别录取的最后一名考生积分；民办不划学区，但同样按学位类型 + 积分录取。`;
+    $("schoolCount").textContent = `当前 ${rows.length} 所 · 全库 ${SCHOOLS.length} 所（公办 ${ZONES.length}、民办 ${PRIVATE.length}：受委托 ${pvYes}、未受委托 ${PRIVATE.length - pvYes}）。分数＝该校该类别录取的最后一名考生积分，只有同一类别内部可比；民办不划学区，但同样按学位类型 + 积分录取。`;
     $("schoolRows").innerHTML = rows.map(z => {
       const mine = state.myTier;
       const a = allowedTiers(z.scope);

@@ -141,9 +141,9 @@
         <option value="AD">A-D类（大学区）</option>
       </select>
       <select id="fSort">
-        <option value="score">按 2026 分数 ↓</option>
-        <option value="score-asc">按 2026 分数 ↑</option>
-        <option value="tier">按 2026 最低类别</option>
+        <option value="tier">按录取类别 → 分数（一类在前）</option>
+        <option value="score">按 2026 分数 ↓（仅同类别可比）</option>
+        <option value="score-asc">按 2026 分数 ↑（仅同类别可比）</option>
         <option value="street">按街道</option>
       </select>
     </div>
@@ -169,8 +169,8 @@
         <input type="search" id="zoneQ" placeholder="搜校名 / 小区">
         <select id="zoneSort">
           <option value="street">按街道</option>
-          <option value="score-desc">2026 分 ↓</option>
-          <option value="score-asc">2026 分 ↑</option>
+          <option value="score-desc">2026 分 ↓（仅同类别可比）</option>
+          <option value="score-asc">2026 分 ↑（仅同类别可比）</option>
         </select>
       </div>
       <div class="zone-chips" id="zoneChips"></div>

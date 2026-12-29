@@ -87,7 +87,7 @@ await page.waitForTimeout(300);
 const total = await page.$$eval('#schoolRows tr', e => e.length);
 ok('学校库 96 行（公办 71 + 民办 25）', total === 96, String(total));
 const first = await page.$eval('#schoolRows tr td.strong', e => e.textContent.trim());
-ok('默认按 2026 分降序（首行 96.2）', first.includes('96.2'), first);
+ok('默认按类别 → 分数（首行 三类 70.3）', first.includes('70.3'), first);
 await page.selectOption('#fScope', 'mine');
 await page.waitForTimeout(250);
 const mine = await page.$$eval('#schoolRows tr', e => e.length);
