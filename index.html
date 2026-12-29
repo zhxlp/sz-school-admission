@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深圳幼升小 · 积分入学资料库</title>
+<style>
+  :root {
+    --ink:#1b2430; --ink-2:#4a5566; --ink-3:#7b8798;
+    --line:#dfe4ec; --bg:#f6f8fb; --card:#fff; --brand:#1f6f5c; --brand-soft:#e6f2ee;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:820px; margin:0 auto; padding:64px 20px 80px; }
+  h1 { margin:0 0 6px; font-size:26px; letter-spacing:.5px; }
+  .lede { color:var(--ink-2); margin:0 0 36px; }
+  .card {
+    display:block; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px 22px; text-decoration:none; color:inherit;
+    box-shadow:0 1px 2px rgba(20,32,48,.05),0 8px 24px rgba(20,32,48,.06);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .card:hover { transform:translateY(-2px); box-shadow:0 4px 8px rgba(20,32,48,.07),0 16px 32px rgba(20,32,48,.09); }
+  .card h2 { margin:0 0 4px; font-size:17px; color:var(--brand); }
+  .card p { margin:0; color:var(--ink-3); font-size:13.5px; }
+  .card .tags { margin-top:12px; display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:12px; background:var(--brand-soft); color:var(--brand); padding:2px 9px; border-radius:999px; }
+  .soon { opacity:.55; cursor:default; }
+  .soon:hover { transform:none; }
+  footer { margin-top:44px; color:var(--ink-3); font-size:12.5px; border-top:1px solid var(--line); padding-top:18px; }
+  footer p { margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>深圳幼升小 · 积分入学资料库</h1>
+  <p class="lede">把各区教育局的招生规则、学校的历年录取线、学区的空间边界整理成可查可算的工具。</p>
+
+  <a class="card" href="longgang/">
+    <h2>龙岗区 →</h2>
+    <p>积分测算（含两套截止日）、206 所小学 2021–2026 录取线、131 个学区点面判定、民办补贴名单</p>
+    <div class="tags">
+      <span class="tag">2027 / 2028 学年</span>
+      <span class="tag">积分计算</span>
+      <span class="tag">学区地图</span>
+      <span class="tag">学校库</span>
+    </div>
+  </a>
+
+  <div class="card soon" style="margin-top:14px">
+    <h2>福田 · 南山 · 罗湖</h2>
+    <p>调研中</p>
+  </div>
+
+  <footer>
+    <p><b>数据口径</b>：规则取自各区教育局公开发布的招生指南；录取线中官方已发布的为 2021–2025，2026 年为第三方来源（本地宝为主、自媒体图集为辅），非官方数据。</p>
+    <p><b>免责</b>：本项目为个人调研整理，不构成入学建议。政策每年调整，一切以各区教育局当年发布的正式文件为准。</p>
+  </footer>
+</div>
+</body>
+</html>

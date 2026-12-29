@@ -1,0 +1,69 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const p = await b.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('file:///Users/ikmak/workspace/zhxlp/幼升小/sites/longgang/index.html');
+await p.waitForTimeout(400);
+
+const set = async (o) => p.evaluate((o) => {
+  const fire = el => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+  for (const [k, v] of Object.entries(o)) {
+    if (k.startsWith('r:')) { // radio
+      const name = k.slice(2), val = v;
+      const el = document.querySelector(`input[name="${name}"][value="${val}"]`);
+      if (el) { el.checked = true; fire(el); }
+    } else if (k.startsWith('c:')) {
+      const el = document.getElementById(k.slice(2));
+      if (el) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; fire(el); }
+    } else {
+      const el = document.getElementById(k); if (el) { el.value = v; fire(el); }
+    }
+  }
+}, o);
+const read = () => p.evaluate(() => ({
+  total: document.getElementById('total').textContent,
+  tier: document.querySelector('.tier-badge')?.textContent.split('·')[0].trim(),
+  checks: [...document.querySelectorAll('#checks li')].map(li =>
+    (li.querySelector('.mark').textContent) + ' ' + li.querySelector('b').textContent),
+}));
+
+const cases = [];
+// 1. 龙岗户籍 + 自购 + 2020-01-15，2027 学年
+await set({ 'r:hukou': 'lg', 'r:inZone': '0', 'r:house': 'buy', birth: '2021-03-10', buyDate: '2020-01-15' });
+cases.push(['一类购房(2020-01)', await read(), '100 + 86月*0.05=4.3 → 104.3']);
+// 2. 非深户 + 租房 + 社保 2019-07
+await set({ 'r:hukou': 'non', 'r:house': 'rent', rentRec: '2024-05-08', rentStart: '2024-06-01', rentEnd: '2027-10-15', socialMonths: 93, 'c:socialOk': true, 'c:socialContinuous': true, 'c:socialOngoing': false, permitEnd: '2027-08-30' });
+cases.push(['七类租房 非深户', await read(), '60 + 1.7 + 4.05 = 65.75']);
+// 3. 学区户籍 + 租房 → 三类
+await set({ 'r:hukou': 'lg', 'r:inZone': '1', 'r:house': 'rent', moveDate: '2020-06-01' });
+cases.push(['三类 学区户籍租房', await read(), '90 + 学区户籍(82月=4.1) + 居住(34月=1.7) = 95.8']);
+// 4. 民办 + 学区户籍 + 租房 → 五类
+await set({ 'r:priv': '1' });
+cases.push(['民办 不设三类', await read(), '75 + 4.1 + 1.7 = 80.8']);
+// 5. 切到 2028 学年
+await p.click('.year-switch button[data-year="2028"]'); await p.waitForTimeout(200);
+cases.push(['2028 学年', await read(), '积分截止 2028-04-01，资格线 2027-08-31']);
+// 6. 出生太晚
+await set({ birth: '2022-05-01' }); await p.waitForTimeout(150);
+cases.push(['2028 出生 2022-05', await read(), '符合（≤2022-08-31）']);
+await set({ birth: '2022-09-05' }); await p.waitForTimeout(150);
+cases.push(['2028 出生 2022-09', await read(), '应为不符合']);
+
+// 7. 用户场景：今天 2026-12 累计 100 月，2028 学年
+await set({ 'r:priv': '0', 'r:hukou': 'non', 'r:house': 'rent', birth: '2021-03-10',
+            rentRec: '2024-05-08', rentStart: '2024-06-01', rentEnd: '2029-10-15',
+            socialMonths: 100, 'c:socialOk': true, 'c:socialContinuous': true, 'c:socialOngoing': true,
+            permitEnd: '2028-08-30' });
+await p.waitForTimeout(200);
+cases.push(['2028 社保 100 月，按继续缴交', await read(), '100 + 15 = 115 月 → 加分 5.15']);
+await set({ 'c:socialOngoing': false }); await p.waitForTimeout(150);
+cases.push(['同上，关闭「继续缴交」', await read(), '100 月 → 加分 4.4']);
+
+for (const [n, r, exp] of cases) {
+  console.log('\n■', n, '| 期望:', exp);
+  console.log('   实得:', r.total, '|', r.tier);
+  console.log('   检查:', r.checks.join(' / '));
+}
+
+console.log('\nERRORS:', errs.length ? errs : 'none');
+await b.close();

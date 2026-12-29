@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>龙岗区小学积分入学 · 积分测算与学校库</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <div class="title">
+      <h1>龙岗区小学积分入学</h1>
+      <p>积分测算 · 全区学校历史录取线 · 学区地图 · 民办补贴</p>
+    </div>
+    <div class="year-switch" role="group" aria-label="目标学年">
+      <button type="button" data-year="2027">2027 学年</button>
+      <button type="button" data-year="2028">2028 学年</button>
+    </div>
+  </div>
+  <div class="wrap" style="padding:0">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="calc" aria-selected="true">积分测算</button>
+      <button role="tab" data-tab="schools" aria-selected="false">学校库</button>
+      <button role="tab" data-tab="map" aria-selected="false">学区地图</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 积分测算 ============ -->
+  <section id="tab-calc">
+    <div id="yearNotice"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>学生与家庭情况</h2>
+        <p class="sub">日期越早分数越高，但真正卡人的是「资格截止日」——见右侧检查结果。</p>
+
+        <div class="field">
+          <label for="birth">儿童出生日期</label>
+          <input type="date" id="birth">
+          <div class="hint" id="birthHint"></div>
+        </div>
+
+        <div class="field">
+          <label>儿童户籍</label>
+          <div class="seg" id="hukouSeg">
+            <label><input type="radio" name="hukou" value="lg" checked><span>龙岗户籍</span></label>
+            <label><input type="radio" name="hukou" value="sz"><span>深圳其他区户籍</span></label>
+            <label><input type="radio" name="hukou" value="non"><span>非深户</span></label>
+          </div>
+        </div>
+
+        <div class="field" id="zoneField">
+          <label>户籍是否已迁入目标学校所在学区</label>
+          <div class="seg">
+            <label><input type="radio" name="inZone" value="1"><span>是（学区户籍）</span></label>
+            <label><input type="radio" name="inZone" value="0" checked><span>否</span></label>
+          </div>
+          <div class="hint">只有龙岗户籍才可能同时是「学区户籍」；学区户籍 + 租房 = 第三类 90 分。</div>
+        </div>
+
+        <div class="field">
+          <label>住房类型（须在该校招生地段内）</label>
+          <div class="seg" id="houseSeg">
+            <label><input type="radio" name="house" value="buy" checked><span>自购商品房</span></label>
+            <label><input type="radio" name="house" value="zuwn"><span>学区祖屋</span></label>
+            <label><input type="radio" name="house" value="special"><span>特殊住房</span></label>
+            <label><input type="radio" name="house" value="rent"><span>租房（有租赁凭证）</span></label>
+            <label><input type="radio" name="house" value="reg"><span>租房（仅居住登记）</span></label>
+          </div>
+        </div>
+
+        <div class="field" id="f_buy" hidden>
+          <label for="buyDate">产权证发证日期</label>
+          <input type="date" id="buyDate">
+          <div class="hint">产权须为父母单独所有，或共有且份额 &gt; 50%。祖辈房产按「特殊住房」算。</div>
+        </div>
+
+        <div class="field" id="f_special" hidden>
+          <label for="specialDate">特殊住房取得日期</label>
+          <input type="date" id="specialDate">
+          <div class="hint">自建房、集资房、军产房、集体宿舍等，需街道/工作站证明并到校验原件。</div>
+        </div>
+
+        <div class="field" id="f_rent" hidden>
+          <div class="row2">
+            <div>
+              <label for="rentRec">租赁凭证备案日期</label>
+              <input type="date" id="rentRec">
+            </div>
+            <div>
+              <label for="rentStart">租期起始日</label>
+              <input type="date" id="rentStart">
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label for="rentEnd">租期结束日</label>
+            <input type="date" id="rentEnd">
+          </div>
+          <div class="hint">备案早于起租的，按起租日算加分。租期须覆盖到入学年 9 月 30 日。</div>
+        </div>
+
+        <div class="field" id="f_reg" hidden>
+          <label for="regDate">人口居住登记日期</label>
+          <input type="date" id="regDate">
+          <div class="hint">仅用于「无产权住房」的居住材料，<b>不产生居住加分</b>。</div>
+        </div>
+
+        <div class="field" id="f_move" hidden>
+          <label for="moveDate">监护人户籍迁入该学区日期</label>
+          <input type="date" id="moveDate">
+          <div class="hint">第三类、第五类的「学区户籍加分」用它起算；第一类祖屋的祖屋加分也用它。</div>
+        </div>
+
+        <div class="field" id="f_social" hidden>
+          <div class="row2">
+            <div>
+              <label for="socialMonths">深圳社保累计缴交月数</label>
+              <input type="number" id="socialMonths" min="0" max="400" step="1" placeholder="如 93">
+            </div>
+            <div>
+              <label for="permitEnd">居住证有效期至</label>
+              <input type="date" id="permitEnd">
+            </div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--ink-2)">
+            <input type="checkbox" id="socialOk" style="width:auto"> 这几个月里养老与医疗同时缴交（只缴一个险种的不算）
+          </label>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--ink-2)">
+            <input type="checkbox" id="socialContinuous" style="width:auto"> 报名前已连续缴满 1 年（资格条件，断缴过就不满足）
+          </label>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--ink-2)">
+            <input type="checkbox" id="socialOngoing" style="width:auto" checked> 按继续缴交到积分截止日估算（每月 +1）
+          </label>
+          <div class="hint">填<b>今天的</b>累计月数即可。勾上「继续缴交」后，页面会自动补上今天到积分截止日之间的月份。</div>
+        </div>
+
+        <div class="field" id="f_youxiang">
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)">
+            <input type="checkbox" id="youxiang" style="width:auto"> 第一志愿是本校对应的优享学校（+2.5）
+          </label>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label>申请学校性质</label>
+          <div class="seg">
+            <label><input type="radio" name="priv" value="0" checked><span>公办</span></label>
+            <label><input type="radio" name="priv" value="1"><span>民办</span></label>
+          </div>
+          <div class="hint">民办学校不设第三类：学区户籍 + 租房在民办只能算第五类 75 分。</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>资格检查</h2>
+          <p class="sub">这一栏比分数重要。材料错过了截止日，分数再高也没有报名资格。</p>
+          <ul class="checks" id="checks"></ul>
+        </div>
+
+        <div class="card">
+          <h2>积分</h2>
+          <p class="sub" id="scoreSub"></p>
+          <div class="score-big"><b id="total">—</b><span id="totalNote"></span></div>
+          <div id="tierLine"></div>
+          <table style="margin-top:12px"><tbody id="breakdown"></tbody></table>
+        </div>
+
+        <div class="card">
+          <h2>按这个分数，这些学校是什么水平</h2>
+          <p class="sub">以各校 <b>2026 年录取线</b>为参照（2027/2028 官方线未出，仅作量级判断）。</p>
+          <div id="matches"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 学校库 ============ -->
+  <section id="tab-schools" hidden>
+    <div class="card">
+      <h2>全区 206 所小学</h2>
+      <p class="sub">2021–2025 为官方数据；2026 由本地宝（准权威）与抖音图集（参考）拼成，鼠标悬停可看数据来源。<b>点表头可按该列排序</b>，「未录满」按 60 分参与排序。</p>
+      <div class="filters">
+        <div class="field grow">
+          <label for="q">搜索校名</label>
+          <input type="text" id="q" placeholder="如：实验、外国语、龙岭">
+        </div>
+        <div class="field">
+          <label for="fDistrict">片区</label>
+          <select id="fDistrict"><option value="">全部</option></select>
+        </div>
+        <div class="field">
+          <label for="fType">性质</label>
+          <select id="fType">
+            <option value="">全部</option>
+            <option value="公办">公办</option>
+            <option value="民办">民办</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fSub">补贴</label>
+          <select id="fSub">
+            <option value="">全部</option>
+            <option value="1">仅看有补贴</option>
+            <option value="0">仅看无补贴</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="name">学校</th>
+              <th data-sort="district">片区</th>
+              <th data-sort="type">性质</th>
+              <th class="num" data-sort="2026">2026</th>
+              <th class="num" data-sort="2025">2025</th>
+              <th class="num" data-sort="2024">2024</th>
+              <th>补贴</th>
+            </tr>
+          </thead>
+          <tbody id="schoolRows"></tbody>
+        </table>
+      </div>
+      <div class="detail" id="schoolDetail" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ 学区地图 ============ -->
+  <section id="tab-map" hidden>
+    <div class="card">
+      <h2>学区地图（131 个学区）</h2>
+      <p class="sub">点击区块看该校历史录取线；或输入经纬度判定属于哪个学区。坐标系为 BD-09（高德/腾讯），可切换。</p>
+      <div class="filters">
+        <div class="field grow">
+          <label for="plon">经度</label>
+          <input type="text" id="plon" placeholder="114.2512">
+        </div>
+        <div class="field grow">
+          <label for="plat">纬度</label>
+          <input type="text" id="plat" placeholder="22.7201">
+        </div>
+        <div class="field">
+          <label for="crs">坐标系</label>
+          <select id="crs">
+            <option value="bd09">BD-09（高德/腾讯）</option>
+            <option value="gcj">GCJ-02（腾讯旧/微信）</option>
+            <option value="wgs">WGS-84（GPS/OSM）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="button" id="doLookup"
+            style="padding:8px 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:inherit;cursor:pointer">
+            判定学区
+          </button>
+        </div>
+      </div>
+      <div class="map-wrap"><svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="legend" id="mapLegend"></div>
+    </div>
+    <div class="card" id="mapDetail" hidden></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>数据口径</b>：2021–2025 录取线来自龙岗区教育局官方表；2026 为本地宝（准权威，42 所）与抖音图集（参考，84 所）拼合，无官方原件。</p>
+    <p><b>规则口径</b>：积分表、加分项、材料时间点均取自《龙岗区 2026 年义务教育阶段小学一年级学位申请指南》。2027/2028 学年官方规则尚未发布，本页按 2026 规则 + 日期顺延推算，<b>仅供参考</b>。</p>
+    <p>学区多边形来自龙岗区学区地图接口（BD-09），更新时间见各区块详情；优享学区子范围不在多边形内。</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
