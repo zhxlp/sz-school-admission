@@ -176,7 +176,7 @@ await page.waitForTimeout(250);
 ok('规则 9 个折叠块', (await page.$$eval('details.rule', e => e.length)) === 9);
 ok('民办 22 所', (await page.$$eval('#privList span', e => e.length)) === 22);
 ok('时钟 2028-03-31', (await page.textContent('#r-scorecut')).trim() === '2028-03-31');
-await page.selectOption('#yearSel', '2027');
+await page.click('.year-switch [data-year="2027"]');
 await page.waitForTimeout(500);
 ok('切 2027 后 2027-03-31', (await page.textContent('#r-scorecut')).trim() === '2027-03-31');
 ok('2027 出生截止 2021-08-31', (await page.textContent('#r-birth')).trim() === '2021-08-31');

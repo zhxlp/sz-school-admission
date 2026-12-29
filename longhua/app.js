@@ -763,6 +763,8 @@
 
   function switchYear(y) {
     state.year = +y;
+    document.querySelectorAll(".year-switch button").forEach(b =>
+      b.setAttribute("aria-pressed", String(+b.dataset.year === state.year)));
     const Y = YC[state.year];
     $("r-birth").textContent = Y.birthCut;
     $("r-clockyear").textContent = Y.enter + " 学年";
@@ -788,7 +790,8 @@
     document.querySelectorAll('input[name="house"],input[name="hukou"]').forEach(el =>
       el.addEventListener("change", () => { syncForm(); renderCalc(); }));
 
-    $("yearSel").addEventListener("change", e => switchYear(e.target.value));
+    document.querySelectorAll(".year-switch button").forEach(b =>
+      b.addEventListener("click", () => switchYear(b.dataset.year)));
 
     $("q").addEventListener("input", renderSchools);
     $("fStreet").addEventListener("change", renderSchools);
