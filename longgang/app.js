@@ -806,7 +806,10 @@
       p.on("click", () => selectZone(z.id));
       LF.polys.set(z.id, p);
     });
-    map.fitBounds(L.latLngBounds(all), { padding: [12, 12] });
+    const bounds = L.latLngBounds(all);
+    map.fitBounds(bounds, { padding: [12, 12] });
+    // 容器高度是切到本标签页才生效的，首帧尺寸可能偏小 → 下一帧重算一次
+    requestAnimationFrame(() => { map.invalidateSize(); map.fitBounds(bounds, { padding: [12, 12] }); });
     LF.map = map;
     LF.state = "ready";
     window.__LG_MAP = LF;   // 调试/测试用：读取当前底图状态

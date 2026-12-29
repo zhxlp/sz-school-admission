@@ -30,7 +30,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: none; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 640px) { .wrap { padding: 0 14px; } }
 
 /* ---------- 头部 ---------- */
 header { background: var(--card); border-bottom: 1px solid var(--line); }
@@ -154,9 +155,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .kv dd { margin: 0; }
 
 /* ---------- 地图 ---------- */
-.map-layout { display: grid; grid-template-columns: 224px minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
-@media (max-width: 1240px) {
-  .map-layout { grid-template-columns: 208px minmax(0, 1fr); }
+.map-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 350px; gap: 14px; align-items: start; }
+@media (max-width: 1280px) {
+  .map-layout { grid-template-columns: 224px minmax(0, 1fr) 320px; }
+}
+@media (max-width: 1024px) {
+  .map-layout { grid-template-columns: 220px minmax(0, 1fr); }
   .map-side { grid-column: 1 / -1; position: static; }
 }
 @media (max-width: 840px) {
@@ -333,3 +337,16 @@ svg.map.zoomed:active { cursor: grabbing; }
 }
 .map-mode, .map-bar button { flex: none; white-space: nowrap; }
 @media (max-width: 840px) { .map-hint { display: none; } }
+
+/* ---------- 满宽布局 ---------- */
+#tab-calc { max-width: 1680px; margin: 0 auto; }
+#tab-rules { max-width: 1680px; margin: 0 auto; }
+/* 段落别拉成一行 100 多字，表格照常吃满宽度 */
+details.rule .body > p:not(.note), details.rule .body > ol, details.rule .body > ul { max-width: 1120px; }
+.map-wrap.leaflet-on { height: clamp(520px, calc(100vh - 300px), 980px); }
+@media (max-width: 840px) {
+  .zone-panel { max-height: 248px; }
+  .map-wrap.leaflet-on { height: 460px; }
+}
+#tab-map > .card > .filters { max-width: 760px; }
+.zone-panel { max-height: clamp(520px, calc(100vh - 300px), 980px); }
