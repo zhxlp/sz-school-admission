@@ -154,8 +154,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .kv dd { margin: 0; }
 
 /* ---------- 地图 ---------- */
-.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
-@media (max-width: 1020px) { .map-layout { grid-template-columns: 1fr; } }
+.map-layout { display: grid; grid-template-columns: 224px minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+@media (max-width: 1240px) {
+  .map-layout { grid-template-columns: 208px minmax(0, 1fr); }
+  .map-side { grid-column: 1 / -1; position: static; }
+}
+@media (max-width: 840px) {
+  .map-layout { grid-template-columns: 1fr; }
+  .map-side { grid-column: auto; }
+}
 .map-main { min-width: 0; }
 
 .map-side {
@@ -256,3 +263,73 @@ details.rule .body .num { text-align: right; font-variant-numeric: tabular-nums;
 .seg.na .seg-h { color: var(--ink-3); }
 .seg p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); word-break: break-word; }
 .seg.na p { color: var(--ink-3); }
+
+/* ---------- 学区列表 ---------- */
+.zone-panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  max-height: 660px;
+}
+.zone-search input {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  font: inherit; font-size: 13px;
+}
+.zone-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.zone-chips button {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2); font: inherit;
+  font-size: 11.5px; padding: 2px 8px; border-radius: 999px; cursor: pointer; line-height: 1.7;
+}
+.zone-chips button[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand-2); color: var(--brand); font-weight: 600; }
+.zone-list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 120px; }
+.zone-list li {
+  padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12.5px; line-height: 1.45;
+  display: flex; align-items: baseline; gap: 6px;
+}
+.zone-list li + li { margin-top: 1px; }
+.zone-list li:hover { background: var(--line-2); }
+.zone-list li.on { background: var(--brand-soft); }
+.zone-list li.on b { color: var(--brand); }
+.zone-list b { font-weight: 500; color: var(--ink); flex: 1; min-width: 0; }
+.zone-list .sc { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; flex: none; }
+.zone-list .empty { color: var(--ink-3); cursor: default; padding: 12px 8px; }
+
+/* ---------- 地图工具条 ---------- */
+.map-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.map-mode {
+  font-size: 11.5px; color: var(--brand); background: var(--brand-soft);
+  padding: 2px 9px; border-radius: 999px; font-weight: 600;
+}
+.map-mode.vec { color: var(--ink-3); background: var(--line-2); }
+.map-hint { font-size: 11.5px; color: var(--ink-3); margin-right: auto; }
+.map-bar button {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2); cursor: pointer;
+  font: inherit; font-size: 13px; padding: 2px 9px; border-radius: 7px; line-height: 1.6;
+}
+.map-bar button:hover { border-color: var(--brand-2); color: var(--brand); }
+
+.leaflet-mount { position: absolute; inset: 0; z-index: 1; }
+.map-wrap.leaflet-on svg.map { display: none; }
+.map-wrap { min-height: 300px; }
+.map-loading {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 2;
+  background: rgba(251, 252, 254, .86); font-size: 12.5px; color: var(--ink-3);
+}
+svg.map.zoomed { cursor: grab; }
+svg.map.zoomed:active { cursor: grabbing; }
+.leaflet-container { background: #eef1f6; font: inherit; }
+.leaflet-container .leaflet-control-attribution { font-size: 10px; }
+.map-wrap.leaflet-on { height: 560px; }
+@media (max-width: 840px) { .map-wrap.leaflet-on { height: 420px; } }
+.map-loading[hidden] { display: none; }
+.leaflet-mount[hidden] { display: none; }
+@media (max-width: 840px) {
+  .zone-panel { max-height: 248px; }
+  .zone-list { min-height: 96px; }
+  .zone-chips button { font-size: 11px; padding: 1px 7px; }
+}
+@media (max-width: 840px) {
+  .filters .grow { flex: 1 1 45%; min-width: 0; }
+  .filters .field { min-width: 0; }
+}
+.map-mode, .map-bar button { flex: none; white-space: nowrap; }
+@media (max-width: 840px) { .map-hint { display: none; } }

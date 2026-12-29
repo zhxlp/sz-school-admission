@@ -115,6 +115,46 @@ const zonesWithSeg = await p.evaluate(() => window.LG.zones.filter(z => z.seg).l
 console.log('\n■ 招生地段');
 console.log('   data.js 有地段的学区:', zonesWithSeg, '/ 131');
 for (const x of seg) console.log(`   ${x.id}: ${x.cls} | ${x.head} | ${x.len} 字`);
+
+// 11. 底图 + 列表 + 缩放
+await p.waitForTimeout(2500);   // 给底图加载留时间
+const base = await p.evaluate(() => ({
+  mode: document.getElementById('mapMode').textContent,
+  leaflet: !!window.__LG_MAP && window.__LG_MAP.state === 'ready',
+  tiles: window.__LG_MAP ? window.__LG_MAP.tiles : 0,
+  polys: window.__LG_MAP ? window.__LG_MAP.polys.size : 0,
+  list: document.querySelectorAll('#zoneList li[data-id]').length,
+}));
+await p.fill('#zoneQ', '中海康城'); await p.waitForTimeout(200);
+const bySeg = await p.evaluate(() => [...document.querySelectorAll('#zoneList li[data-id]')].map(x => x.dataset.id));
+await p.fill('#zoneQ', ''); await p.waitForTimeout(150);
+await p.click('#zoneChips button[data-street="坪地"]'); await p.waitForTimeout(150);
+const pdi = await p.evaluate(() => document.querySelectorAll('#zoneList li[data-id]').length);
+await p.click('#zoneChips button[data-street=""]'); await p.waitForTimeout(150);
+await p.click('#zoneList li[data-id="LG-015"]'); await p.waitForTimeout(400);
+const picked = await p.evaluate(() => ({
+  on: document.querySelector('#zoneList li.on')?.dataset.id,
+  sel: [...document.querySelectorAll('#map path.sel')].map(x => x.dataset.id),
+  title: document.querySelector('#mapDetail h3')?.textContent.slice(0, 10),
+}));
+let zoomInfo;
+if (base.leaflet) {
+  const z0 = await p.evaluate(() => window.__LG_MAP.map.getZoom());
+  await p.click('#zoomIn'); await p.waitForTimeout(400);
+  const z1 = await p.evaluate(() => window.__LG_MAP.map.getZoom());
+  await p.click('#zoomReset'); await p.waitForTimeout(400);
+  zoomInfo = `leaflet zoom ${z0} → ${z1}`;
+} else {
+  const t0 = await p.evaluate(() => document.getElementById('mapG').getAttribute('transform'));
+  await p.click('#zoomIn'); await p.waitForTimeout(200);
+  const t1 = await p.evaluate(() => document.getElementById('mapG').getAttribute('transform'));
+  zoomInfo = `svg ${t0} → ${t1}`;
+}
+console.log('\n■ 底图 / 列表 / 缩放');
+console.log('   底图模式:', base.mode, '| leaflet:', base.leaflet, '| 瓦片:', base.tiles, '| 多边形:', base.polys);
+console.log('   列表条目:', base.list, '| 搜「中海康城」:', bySeg.join(','), '| 坪地筛选:', pdi);
+console.log('   列表点选:', picked.on, picked.sel, picked.title);
+console.log('   缩放:', zoomInfo);
 await p.click('.tabs button[data-tab="calc"]'); await p.waitForTimeout(150);
 
 for (const [n, r, exp] of cases) {

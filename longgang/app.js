@@ -58,9 +58,12 @@
 
   function shortName(s) {
     return s.name
-      .replace(/（公办）|\(公办）|（民办）|（政府资助）|（公办\)\(小学部\)/g, "")
+      .replace(/（公办）|\(公办）|\(公办\)|（民办）|（政府资助）|（公办\)\(小学部\)|\(小学部\)|（小学部）|（公办\)/g, "")
       .replace(/^深圳市/, "").replace(/^龙岗区/, "")
+      .replace(/^(.+?)街道/, "")
       .replace(/（集团）/g, "")
+      .replace(/\((集团)\)/g, "")
+      .replace(/\(.*?工程名.*?\)/g, "")
       .trim();
   }
 
@@ -469,7 +472,7 @@
 
     const svg = $("map");
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    svg.innerHTML = ZONES.map(z => {
+    const paths = ZONES.map(z => {
       const dstr = z.poly.map(([x, y], i) => {
         const [px, py] = project(x, y);
         if (px < x0) x0 = px; if (px > x1) x1 = px;
@@ -480,14 +483,58 @@
       const color = DIST_COLOR[(s && s.district) || ""] || "#dbe7f2";
       return `<path d="${dstr}" data-id="${z.id}" style="fill:${color}"><title>${esc(z.name)}</title></path>`;
     }).join("");
+    svg.innerHTML = `<g id="mapG">${paths}</g>`;
+    applySvgTransform();
 
     const pad = 12;
     svg.setAttribute("viewBox", `${(x0 - pad).toFixed(0)} ${(y0 - pad).toFixed(0)} ${(x1 - x0 + pad * 2).toFixed(0)} ${(y1 - y0 + pad * 2).toFixed(0)}`);
 
-    // 图例
-    const used = [...new Set(ZONES.map(z => (byId.get(z.id) || {}).district).filter(Boolean))].sort();
-    $("mapLegend").innerHTML = used.map(k =>
-      `<span><i style="background:${DIST_COLOR[k] || "#dbe7f2"};border:1px solid #c9d3e0"></i>${esc(k)}</span>`).join("");
+    renderLegend(DIST_COLOR);
+    renderZoneList();
+  }
+
+  /* ---------- 学区列表（选中即高亮） ---------- */
+  const ZSTATE = { q: "", street: "" };
+  function zoneHay(z) {
+    const s = byId.get(z.id) || {};
+    return [z.name, z.seg, s.name, s.district, s.note, s.status].filter(Boolean).join(" ");
+  }
+  function renderZoneList() {
+    const q = ZSTATE.q.trim();
+    const rows = ZONES
+      .map(z => ({ z, s: byId.get(z.id) }))
+      .filter(({ z, s }) => {
+        if (ZSTATE.street && ((s && s.district) || "") !== ZSTATE.street) return false;
+        return !q || zoneHay(z).includes(q);
+      })
+      .sort((a, b) => ((a.s && a.s.district) || "").localeCompare((b.s && b.s.district) || "")
+        || shortName(a.s || { name: a.z.name }).localeCompare(shortName(b.s || { name: b.z.name })));
+
+    const ul = $("zoneList");
+    ul.innerHTML = rows.length ? rows.map(({ z, s }) => {
+      const v = s ? s.scores["2026"] : null;
+      const sc = s ? (v != null ? fmt(v) : (s.y2026 && s.y2026.unfilled ? "未录满" : "—")) : "—";
+      return `<li data-id="${z.id}"><b>${esc(s ? shortName(s) : z.name)}</b><span class="sc">${sc}</span></li>`;
+    }).join("") : `<li class="empty">没有匹配的学区，换个关键词试试（可以搜小区名，例如「中海康城」）。</li>`;
+
+    // 分类按钮
+    const streets = [...new Set(ZONES.map(z => (byId.get(z.id) || {}).district).filter(Boolean))].sort();
+    $("zoneChips").innerHTML = ["全部", ...streets].map(k =>
+      `<button type="button" data-street="${k === "全部" ? "" : k}" aria-pressed="${(k === "全部" ? "" : k) === ZSTATE.street}">${k}</button>`).join("");
+  }
+
+  function bindZonePanel() {
+    $("zoneQ").addEventListener("input", e => { ZSTATE.q = e.target.value; renderZoneList(); });
+    $("zoneChips").addEventListener("click", e => {
+      const b = e.target.closest("button[data-street]");
+      if (!b) return;
+      ZSTATE.street = b.dataset.street;
+      renderZoneList();
+    });
+    $("zoneList").addEventListener("click", e => {
+      const li = e.target.closest("li[data-id]");
+      if (li) selectZone(li.dataset.id, { fly: true });
+    });
   }
 
   const DIST_COLOR = {
@@ -555,12 +602,11 @@
   }
 
   function showZone(id, hitPoint) {
-    document.querySelectorAll("#map path").forEach(p => p.classList.remove("sel"));
-    // 手动点选时，把上一次「经纬度命中」的红色标记也清掉；judge 结果本身由 hitPoint 传入
-    if (!hitPoint) document.querySelectorAll("#map path.hit").forEach(p => p.classList.remove("hit"));
-    const p = document.querySelector(`#map path[data-id="${id}"]`);
-    if (p) p.classList.add("sel");
+    paint(id, hitPoint ? [id] : []);
+    renderZoneDetail(id, hitPoint);
+  }
 
+  function renderZoneDetail(id, hitPoint) {
     const z = ZONES.find(x => x.id === id);
     const s = byId.get(id);
     const box = $("mapDetail");
@@ -608,18 +654,215 @@
     const lon = parseFloat($("plon").value), lat = parseFloat($("plat").value);
     if (isNaN(lon) || isNaN(lat)) { alert("请填写经纬度，例如 114.2512 / 22.7201"); return; }
     const [bx, by] = toBD09(lon, lat, $("crs").value);
-    document.querySelectorAll("#map path").forEach(p => p.classList.remove("hit", "sel"));
     const hit = ZONES.filter(z => inside(bx, by, z.poly));
     if (!hit.length) {
+      paint(null, []);
       $("mapDetail").hidden = false;
       $("mapDetail").innerHTML = `<div class="alert bad">该点不落在任何学区多边形内。龙岗区边界外的点、或填错坐标系时会出现这种结果。</div>`;
       return;
     }
-    hit.forEach(z => {
-      const p = document.querySelector(`#map path[data-id="${z.id}"]`);
-      if (p) p.classList.add("hit");
+    paint(hit[0].id, hit.map(z => z.id));
+    renderZoneDetail(hit[0].id, { ok: true, name: hit[0].name, raw: lon + ", " + lat });
+  }
+
+  /* ---------------- 高亮 / 真实底图 / 缩放 ---------------- */
+  // 学区多边形是 BD-09，OSM 用 WGS-84：BD → GCJ → WGS（反向迭代）
+  function bd2gcj(lon, lat) {
+    const x = lon - 0.0065, y = lat - 0.006;
+    const z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * Math.PI * 3000 / 180);
+    const t = Math.atan2(y, x) - 0.000003 * Math.cos(x * Math.PI * 3000 / 180);
+    return [z * Math.cos(t), z * Math.sin(t)];
+  }
+  function gcj2wgs(lon, lat) {
+    let w = [lon, lat];
+    for (let i = 0; i < 4; i++) {
+      const g = wgs2gcj(w[0], w[1]);
+      w = [w[0] + (lon - g[0]), w[1] + (lat - g[1])];
+    }
+    return w;
+  }
+  function bd2wgs(lon, lat) {
+    const [x, y] = bd2gcj(lon, lat);
+    return gcj2wgs(x, y);
+  }
+
+  function paint(selId, hitIds) {
+    hitIds = hitIds || [];
+    state.selZone = selId;
+    state.hitIds = hitIds;
+    document.querySelectorAll("#map path").forEach(p => {
+      p.classList.toggle("sel", p.dataset.id === selId);
+      p.classList.toggle("hit", hitIds.includes(p.dataset.id));
     });
-    showZone(hit[0].id, { ok: true, name: hit[0].name, raw: lon + ", " + lat });
+    if (LF.map) {
+      LF.polys.forEach((layer, id) => {
+        const st = hitIds.includes(id) ? LF_STYLE.hit : id === selId ? LF_STYLE.sel : LF_STYLE.base(id);
+        layer.setStyle(st);
+        if (id === selId || hitIds.includes(id)) layer.bringToFront();
+      });
+    }
+    document.querySelectorAll("#zoneList li[data-id]").forEach(li =>
+      li.classList.toggle("on", li.dataset.id === selId));
+    const on = document.querySelector("#zoneList li.on");
+    if (on) on.scrollIntoView({ block: "nearest" });
+  }
+
+  const LF = { state: "idle", map: null, polys: new Map(), tiles: 0, errors: 0, ring: new Map() };
+  const LF_CSS = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";
+  const LF_JS = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+  const LF_STYLE = {
+    base: id => ({
+      color: mapColorOf(id), weight: 1.4, opacity: .95,
+      fillColor: mapColorOf(id), fillOpacity: .16
+    }),
+    sel: { color: "#a8581a", weight: 2.5, fillColor: "#f2c98a", fillOpacity: .7 },
+    hit: { color: "#a83232", weight: 2.5, fillColor: "#f2a2a2", fillOpacity: .75 }
+  };
+  // 底图上用更实一点的颜色，否则浅色在卫星/路网底图上看不出来
+  const MAP_COLORS = {
+    龙城: "#3f8f74", 坂田: "#6f9a3a", 布吉: "#b3802c", 南湾: "#7757b0",
+    平湖: "#c26a33", 横岗: "#3f6fb5", 园山: "#99812f", 龙岗: "#2f8294",
+    宝龙: "#7d9430", 吉华: "#b0524e", 坪地: "#3f8f6b"
+  };
+  function mapColorOf(id) {
+    const s = byId.get(id);
+    return MAP_COLORS[(s && s.district) || ""] || "#5f7b99";
+  }
+  function renderLegend(pal) {
+    const used = [...new Set(ZONES.map(z => (byId.get(z.id) || {}).district).filter(Boolean))].sort();
+    $("mapLegend").innerHTML = used.map(k =>
+      `<span><i style="background:${pal[k] || "#dbe7f2"};border:1px solid #c9d3e0"></i>${esc(k)}</span>`).join("");
+  }
+
+  function loadAsset(tag, attrs, ms) {
+    return new Promise((res, rej) => {
+      const el = document.createElement(tag);
+      Object.entries(attrs).forEach(([k, v]) => el[k] = v);
+      const t = setTimeout(() => { rej(new Error("timeout")); }, ms || 7000);
+      el.onload = () => { clearTimeout(t); res(el); };
+      el.onerror = () => { clearTimeout(t); rej(new Error("load error")); };
+      document.head.appendChild(el);
+    });
+  }
+
+  function ensureLeaflet() {
+    if (LF.state === "ready") return Promise.resolve(true);
+    if (LF.state === "failed") return Promise.resolve(false);
+    if (LF.loading) return LF.loading;
+    $("mapLoading").hidden = false;
+    LF.loading = loadAsset("link", { rel: "stylesheet", href: LF_CSS })
+      .then(() => loadAsset("script", { src: LF_JS }))
+      .then(() => true)
+      .catch(() => false);
+    return LF.loading;
+  }
+
+  // 底图按可达性依次尝试：OSM 主站从国内常被墙，先用镜像，主站兜底
+  const TILE_PROVIDERS = [
+    { url: "https://tile.openstreetmap.de/{z}/{x}/{y}.png" },
+    { url: "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", subdomains: "abc" },
+    { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png" }
+  ];
+  let tileIdx = 0;
+
+  function addTileLayer() {
+    const prov = TILE_PROVIDERS[tileIdx];
+    if (!prov) { fallbackToVector("三处 OSM 底图都连不上，已切回矢量图"); return; }
+    LF.errors = 0;
+    LF.layer = L.tileLayer(prov.url, {
+      maxZoom: 19, subdomains: prov.subdomains || "abc",
+      attribution: '底图 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者'
+    })
+      .on("tileload", () => { LF.tiles += 1; })
+      .on("tileerror", () => {
+        LF.errors += 1;
+        if (LF.tiles === 0 && LF.errors >= 4 && LF.map) {
+          LF.map.removeLayer(LF.layer);
+          tileIdx += 1;
+          addTileLayer();
+        }
+      })
+      .addTo(LF.map);
+  }
+
+  function initLeaflet() {
+    const host = $("leafletMap");
+    host.hidden = false;
+    $("mapWrap").classList.add("leaflet-on");
+    const map = L.map(host, { minZoom: 10, maxZoom: 18, zoomSnap: 0.5 })
+      .setView([22.72, 114.25], 12);
+    LF.map = map;
+    addTileLayer();
+
+    const all = [];
+    ZONES.forEach(z => {
+      const ring = z.poly.map(([x, y]) => {
+        const [lo, la] = bd2wgs(x, y);
+        all.push([la, lo]);
+        return [la, lo];
+      });
+      LF.ring.set(z.id, ring);
+      const p = L.polygon(ring, LF_STYLE.base(z.id)).addTo(map);
+      p.bindTooltip(z.name, { sticky: true, direction: "top", opacity: .95 });
+      p.on("click", () => selectZone(z.id));
+      LF.polys.set(z.id, p);
+    });
+    map.fitBounds(L.latLngBounds(all), { padding: [12, 12] });
+    LF.map = map;
+    LF.state = "ready";
+    window.__LG_MAP = LF;   // 调试/测试用：读取当前底图状态
+    $("mapLoading").hidden = true;
+    $("mapMode").textContent = "OSM 底图";
+    $("mapMode").classList.remove("vec");
+    $("mapHint").textContent = "滚轮缩放 · 拖动平移";
+    renderLegend(MAP_COLORS);
+  }
+
+  function fallbackToVector(msg) {
+    LF.state = "failed";
+    if (LF.map) { try { LF.map.remove(); } catch (e) {} LF.map = null; LF.polys.clear(); }
+    LF.tiles = 0; LF.errors = 0;
+    $("leafletMap").hidden = true;
+    $("mapWrap").classList.remove("leaflet-on");
+    $("mapLoading").hidden = true;
+    $("mapMode").textContent = "矢量图";
+    $("mapMode").classList.add("vec");
+    $("mapHint").textContent = msg || "离线：使用矢量图";
+    renderLegend(DIST_COLOR);
+    paint(state.selZone || null, state.hitIds || []);
+  }
+
+  function selectZone(id, opts) {
+    opts = opts || {};
+    state.selZone = id;
+    paint(id, []);
+    renderZoneDetail(id, opts.hitPoint || null);
+    if (LF.map && opts.fly) {
+      const ring = LF.ring.get(id);
+      if (ring) LF.map.flyToBounds(L.latLngBounds(ring), { padding: [24, 24], maxZoom: 15, duration: .5 });
+    }
+  }
+
+  /* ---------- 矢量图缩放/平移（离线时用） ---------- */
+  const SV = { k: 1, tx: 0, ty: 0 };
+  function applySvgTransform() {
+    const g = $("mapG");
+    if (g) g.setAttribute("transform", `translate(${SV.tx.toFixed(2)} ${SV.ty.toFixed(2)}) scale(${SV.k.toFixed(3)})`);
+  }
+  function svgReset() { SV.k = 1; SV.tx = 0; SV.ty = 0; applySvgTransform(); }
+  function svgPoint(e) {
+    const svg = $("map"), pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function svgZoomAt(factor, cx, cy) {
+    const k2 = Math.min(10, Math.max(1, SV.k * factor));
+    const f = k2 / SV.k;
+    SV.tx = cx - (cx - SV.tx) * f;
+    SV.ty = cy - (cy - SV.ty) * f;
+    SV.k = k2;
+    if (SV.k === 1) { SV.tx = 0; SV.ty = 0; }
+    applySvgTransform();
   }
 
   /* ---------------- 初始化 ---------------- */
@@ -644,7 +887,72 @@
     ["calc", "schools", "map", "rules"].forEach(k => { $("tab-" + k).hidden = k !== t; });
     if (t === "schools") renderSchools();
     if (t === "map" && !$("map").childNodes.length) renderMap();
+    if (t === "map") loadBaseMap();
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // 底图是可选增强：能连上就用 OSM，连不上就继续用矢量图
+  function loadBaseMap() {
+    if (LF.state === "ready" || LF.state === "failed") return;
+    ensureLeaflet().then(ok => {
+      $("mapLoading").hidden = true;
+      if (ok && LF.state !== "ready") initLeaflet();
+      else if (!ok) {
+        LF.state = "failed";
+        $("mapMode").textContent = "矢量图";
+        $("mapMode").classList.add("vec");
+        $("mapHint").textContent = "离线或 CDN 不可达，仍在用矢量图";
+      }
+    });
+  }
+
+  function bindMapZoom() {
+    const zoomBy = f => {
+      if (LF.map) { f > 1 ? LF.map.zoomIn() : LF.map.zoomOut(); return; }
+      const vb = $("map").viewBox.baseVal;
+      svgZoomAt(f, vb.x + vb.width / 2, vb.y + vb.height / 2);
+    };
+    $("zoomIn").addEventListener("click", () => zoomBy(1.5));
+    $("zoomOut").addEventListener("click", () => zoomBy(1 / 1.5));
+    $("zoomReset").addEventListener("click", () => {
+      if (LF.map) {
+        const all = [...LF.ring.values()].flat();
+        LF.map.fitBounds(L.latLngBounds(all), { padding: [12, 12] });
+      } else svgReset();
+    });
+
+    const wrap = $("mapWrap"), svg = $("map");
+    wrap.addEventListener("wheel", e => {
+      if (LF.map) return;
+      e.preventDefault();
+      const p = svgPoint(e);
+      svgZoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, p.x, p.y);
+    }, { passive: false });
+
+    let drag = null;
+    wrap.addEventListener("pointerdown", e => {
+      if (LF.map || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, tx: SV.tx, ty: SV.ty, moved: 0 };
+      svg.classList.add("zoomed");
+    });
+    wrap.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const ctm = svg.getScreenCTM();
+      const dx = (e.clientX - drag.x) / ctm.a, dy = (e.clientY - drag.y) / ctm.d;
+      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y));
+      SV.tx = drag.tx + dx; SV.ty = drag.ty + dy;
+      applySvgTransform();
+    });
+    const end = () => {
+      if (!drag) return;
+      // 拖过就别再触发点选
+      if (drag.moved > 5) { state.suppressClick = true; setTimeout(() => { state.suppressClick = false; }, 0); }
+      drag = null;
+      svg.classList.remove("zoomed");
+    };
+    wrap.addEventListener("pointerup", end);
+    wrap.addEventListener("pointercancel", end);
+    void svg;
   }
 
   function init() {
@@ -674,6 +982,9 @@
         if (el) el.open = true;
       }));
 
+    bindZonePanel();
+    bindMapZoom();
+
     // 表头排序
     document.querySelectorAll("#tab-schools thead th[data-sort]").forEach(th => {
       th.addEventListener("click", () => {
@@ -696,6 +1007,7 @@
     });
 
     $("map").addEventListener("click", e => {
+      if (state.suppressClick) return;
       const p = e.target.closest("path[data-id]");
       if (p) showZone(p.dataset.id);
     });

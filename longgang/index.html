@@ -244,7 +244,7 @@
       <div class="card-head">
         <div>
           <h2>学区地图（131 个学区）</h2>
-          <p class="sub">点击区块看该校历史录取线；或输入经纬度判定属于哪个学区。坐标系为 BD-09（高德/腾讯），可切换。</p>
+          <p class="sub">点区块或左侧列表看该校历史录取线与招生地段；列表支持搜小区名（如「中海康城」）。也可输入经纬度判定学区。底图为 OSM 路网，离线时自动切回矢量图。</p>
         </div>
         <a class="official-link" href="https://zsbm.lggov.cn/visitlggbxyxqdt" target="_blank" rel="noopener">
           官方学区地图 ↗
@@ -275,9 +275,27 @@
           </button>
         </div>
       </div>
-      <div class="map-layout">
+      <div class="map-layout" id="mapLayout">
+        <div class="zone-panel">
+          <div class="zone-search">
+            <input type="search" id="zoneQ" placeholder="搜学校 / 小区 / 道路" autocomplete="off">
+          </div>
+          <div class="zone-chips" id="zoneChips"></div>
+          <ul class="zone-list" id="zoneList"></ul>
+        </div>
         <div class="map-main">
-          <div class="map-wrap"><svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="map-bar">
+            <span class="map-mode vec" id="mapMode">矢量图</span>
+            <span class="map-hint" id="mapHint">滚轮缩放 · 拖动平移</span>
+            <button type="button" id="zoomIn" title="放大">＋</button>
+            <button type="button" id="zoomOut" title="缩小">－</button>
+            <button type="button" id="zoomReset" title="复位">复位</button>
+          </div>
+          <div class="map-wrap" id="mapWrap">
+            <svg class="map" id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="leaflet-mount" id="leafletMap" hidden></div>
+            <div class="map-loading" id="mapLoading" hidden>正在加载 OSM 底图…</div>
+          </div>
           <div class="legend" id="mapLegend"></div>
           <p class="note">边界抄自官方学区地图接口（2026 年抓取），官方若有调整以 <a href="https://zsbm.lggov.cn/visitlggbxyxqdt" target="_blank" rel="noopener">龙岗区小一学区地图</a> 为准。</p>
         </div>
