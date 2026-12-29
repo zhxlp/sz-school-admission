@@ -60,7 +60,6 @@
     return s.name
       .replace(/（公办）|\(公办）|\(公办\)|（民办）|（政府资助）|（公办\)\(小学部\)|\(小学部\)|（小学部）|（公办\)/g, "")
       .replace(/^深圳市/, "").replace(/^龙岗区/, "")
-      .replace(/^(.+?)街道/, "")
       .replace(/（集团）/g, "")
       .replace(/\((集团)\)/g, "")
       .replace(/\(.*?工程名.*?\)/g, "")
@@ -789,7 +788,7 @@
     const host = $("leafletMap");
     host.hidden = false;
     $("mapWrap").classList.add("leaflet-on");
-    const map = L.map(host, { minZoom: 10, maxZoom: 18, zoomSnap: 0.5 })
+    const map = L.map(host, { minZoom: 10, maxZoom: 18, zoomSnap: 0.5, zoomControl: false })
       .setView([22.72, 114.25], 12);
     LF.map = map;
     addTileLayer();
