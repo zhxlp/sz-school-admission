@@ -330,3 +330,7 @@ details.rule table, .rule table { width: 100%; border-collapse: collapse; font-s
   .calc-grid { gap: 12px; }
   .card { padding: 14px; }
 }
+@media (max-width: 640px) {
+  /* 5 个区链接在窄屏放不下，只留「首页」 */
+  .top-right a.other:not(:first-of-type) { display: none; }
+}

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南山区幼升小｜积分测算与学区查询</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <b>南山区幼升小</b>
+    <span class="sub">纯积分排序 · 90 所小学（含民办） · 2021–2026 参考分</span>
+  </div>
+  <div class="top-right">
+    <div class="year-switch" role="group" aria-label="目标学年">
+      <button type="button" data-year="2027" aria-pressed="false">2027 学年</button>
+      <button type="button" data-year="2028" aria-pressed="true">2028 学年</button>
+    </div>
+    <a class="other" href="../index.html">首页</a>
+    <a class="other" href="../longgang/index.html">龙岗区 ↗</a>
+    <a class="other" href="../longhua/index.html">龙华区 ↗</a>
+    <a class="other" href="../guangming/index.html">光明区 ↗</a>
+    <a class="other" href="../luohu/index.html">罗湖区 ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="calc" class="on">积分测算</button>
+  <button role="tab" data-tab="schools">学校库</button>
+  <button role="tab" data-tab="map">学区地图</button>
+  <button role="tab" data-tab="rules">入学规则</button>
+</nav>
+
+<main class="wrap">
+<!-- ══════════ 积分测算 ══════════ -->
+<section id="tab-calc">
+  <div class="calc-grid">
+    <div class="card">
+      <h2>学生与家庭情况</h2>
+      <p class="sub">南山<b>没有类别优先</b>，直接按总分排序：户籍 30 + 住房 40 + 社保 10 + 户籍时长 7.5 + 社保时长 11.5，满分 99。住房要在<b>申请学校的学区</b>内。</p>
+
+      <div class="field">
+        <label for="birth">儿童出生日期</label>
+        <input type="date" id="birth" value="2021-12-01">
+        <p class="hint" id="birthHint"></p>
+      </div>
+
+      <div class="field">
+        <label>户籍档位</label>
+        <div class="seg col" id="segHukou">
+          <label><input type="radio" name="hukou" value="zone"><span><b>A</b> 学区内户籍，且户主是父母（30 分）</span></label>
+          <label><input type="radio" name="hukou" value="ns"><span><b>B</b> 南山区户籍（26 分）</span></label>
+          <label><input type="radio" name="hukou" value="other"><span><b>C</b> 南山区以外、深圳其他区户籍（20 分）</span></label>
+          <label><input type="radio" name="hukou" value="d"><span><b>D</b> 非深户：父母一方深户 + 另一方居住证（含双方深户，20 分）</span></label>
+          <label><input type="radio" name="hukou" value="e" checked><span><b>E</b> 非深户：父母均持有效居住证（18 分）</span></label>
+          <label><input type="radio" name="hukou" value="f"><span><b>F</b> 非深户：一方无居住证（<b>0 分</b>）</span></label>
+          <label><input type="radio" name="hukou" value="g"><span><b>G</b> 享受相关优待政策人员子女（20 分）</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f_hukouDate">
+        <label for="hukouDate">最近一次转入现户籍类别的日期</label>
+        <input type="date" id="hukouDate" value="2016-01-01">
+        <p class="hint">户籍时长算到 <span class="cutDate">2028-04-30</span>：南山户籍 <b>1.5 分/年</b>（上限 7.5），其他区深户 <b>1 分/年</b>（上限 5），不满 1 年不加。</p>
+      </div>
+
+      <div class="field">
+        <label>住房类型（申请学校学区内）</label>
+        <div class="seg col" id="segHouse">
+          <label><input type="radio" name="house" value="buy"><span>住宅类商品房（按年限 + 产权比例，最高 40 分）</span></label>
+          <label><input type="radio" name="house" value="rent"><span>红本《房屋租赁凭证》租房（15/12/9/7 分）</span></label>
+          <label><input type="radio" name="house" value="public"><span>政府廉租房 / 公租房 / 周转房（20 分）</span></label>
+          <label><input type="radio" name="house" value="ancestor"><span>祖辈房，户口与祖辈不在一起（20 分）</span></label>
+          <label><input type="radio" name="house" value="dorm"><span>单位宿舍（满 2 年 9 分 / 不足 7 分）</span></label>
+          <label><input type="radio" name="house" value="fund"><span>合法集资房 / 自建房（20 分）</span></label>
+          <label><input type="radio" name="house" value="unit"><span>单位自建房（15 分）</span></label>
+          <label><input type="radio" name="house" value="reg" checked><span>无红本：居住信息登记 / 蓝本（可申请，<b>不积分</b>）</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f_buy">
+        <label for="buyDate">房产证 / 购房合同登记日期</label>
+        <input type="date" id="buyDate" value="2019-06-01">
+        <label for="ratio" style="margin-top:8px;display:block">父母产权比例</label>
+        <select id="ratio">
+          <option value="51">≥51%</option>
+          <option value="30">&gt;30% 且 &lt;51%</option>
+          <option value="0">≤30%</option>
+        </select>
+        <p class="hint">购房时长算到 <b>8/31</b>：满 3 年 40 / 满 2 年 38 / 满 1 年 36 / 不足 1 年 34；产权 &gt;30%&lt;51% 为 30，≤30% 为 20。未入伙不能申请。</p>
+      </div>
+
+      <div class="field" id="f_rent" hidden>
+        <label for="rentDate">红本初始发证日期</label>
+        <input type="date" id="rentDate">
+        <label for="rentEnd" style="margin-top:8px;display:block">租期有效期至</label>
+        <input type="date" id="rentEnd">
+        <p class="hint">南山的关键差异：租房时长算到 <b>4/30</b>（不是 8/31）；红本须在 <span class="rentBy">2027-05-31</span> 前发证、租期到 <span class="rentTo">2028-12-31</span> 后。蓝本、居住登记<b>不积分</b>。</p>
+      </div>
+
+      <div class="field" id="f_dorm" hidden>
+        <label for="dormDate">入住单位宿舍日期</label>
+        <input type="date" id="dormDate">
+        <p class="hint">满 2 年 9 分，不满 2 年 7 分；需单位产权证明 / 租赁凭证、单位分房证明。</p>
+      </div>
+
+      <div class="field" id="f_reg" hidden>
+        <label for="regDate">居住信息登记首次录入日期</label>
+        <input type="date" id="regDate">
+        <p class="hint">无红本的特殊住宅可走这条路：登记须在 <span class="rentBy">2027-05-31</span> 前，租约到 <span class="rentTo">2028-12-31</span> 后。<b>可以申请，但住房不积分</b>；深户不符合条件时由教育局全区统筹。</p>
+      </div>
+
+      <div class="field" id="f_buyCutNote">
+        <p class="hint">购房入伙须在 <span class="buyCut">2028-08-31</span>（含）前；之后入伙不具备该房产学区资格。</p>
+      </div>
+
+      <div class="field" id="f_non" hidden>
+        <label>非深户社保与居住证</label>
+        <div class="pair">
+          <div>
+            <label for="socialParty">社保缴纳</label>
+            <select id="socialParty">
+              <option value="both">父母双方均满 1 年（基础 10 分）</option>
+              <option value="one">一方满 1 年（基础 5 分）</option>
+            </select>
+          </div>
+          <div>
+            <label for="socialMonths">社保累计月数（今天的）</label>
+            <input type="number" id="socialMonths" min="0" max="480" placeholder="今天的累计月数">
+          </div>
+        </div>
+        <div class="pair">
+          <div>
+            <label for="socialEnd">居住证有效期至</label>
+            <input type="date" id="socialEnd">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <label class="chk"><input type="checkbox" id="ongoing" checked> 继续缴到 4/30</label>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="both72"> 父母双方缴纳社保均超过 72 个月（<b>+1.5</b>）</label>
+        <label class="chk"><input type="checkbox" id="permitOK" checked> 父母双方 / 一方持有效居住证</label>
+        <p class="hint">社保须截至 <b>4/30</b> 连续缴养老 + 医疗满 1 年；加分从第 13 个月起 0.1/月，上限 10；补缴不算。</p>
+      </div>
+
+      <div class="field" id="f_noHouse">
+        <label class="chk"><input type="checkbox" id="noHouse"> 深户：全家在深圳无房（学区户籍 +12，其他深户 +7）</label>
+        <p class="hint">无房加分只给深圳户籍；非深户不适用。</p>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>测算结果</h2>
+      <div id="checks" class="checks"></div>
+      <div id="tierBox" class="tier-box">
+        <div class="tier-no" id="tierNo">—</div>
+        <div class="tier-desc" id="tierDesc"></div>
+        <div class="tier-score"><b id="total">—</b><span>分</span></div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <p class="note" id="calcNote">南山官方<b>不公布最低录取线</b>。下面的对比用的是 2021–2026 第三方图集的「参考分」：数字多为家长自报的录取分或学校张榜分，不是末位线；「双免」表示未划出分数线。</p>
+      <div class="matches" id="matches"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 学校库 ══════════ -->
+<section id="tab-schools" hidden>
+  <div class="card">
+    <div class="filters">
+      <input type="search" id="q" placeholder="搜校名 / 地址">
+      <select id="fType">
+        <option value="">全部学校</option>
+        <option value="pub">公办</option>
+        <option value="priv">民办</option>
+        <option value="group">大学区 / 共享</option>
+        <option value="nopoly">无边界</option>
+      </select>
+      <select id="fSort">
+        <option value="score2026">按 2026 参考分 ↓</option>
+        <option value="name">按校名</option>
+        <option value="poly">有边界的在前</option>
+      </select>
+    </div>
+    <p class="note" id="schoolCount"></p>
+    <div class="table-wrap">
+      <table class="schools">
+        <thead><tr>
+          <th>学校 / 类型</th>
+          <th class="num">2026</th><th class="num">2025</th><th class="num">2024</th><th class="num">2023</th>
+          <th>地址</th>
+        </tr></thead>
+        <tbody id="schoolRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="card detail" id="schoolDetail" hidden></aside>
+</section>
+
+<!-- ══════════ 学区地图 ══════════ -->
+<section id="tab-map" hidden>
+  <div class="map-layout" id="mapLayout">
+    <div class="card zone-panel">
+      <div class="zone-search">
+        <input type="search" id="zoneQ" placeholder="搜校名 / 地址">
+        <select id="zoneSort">
+          <option value="name">按校名</option>
+          <option value="score">2026 参考分</option>
+        </select>
+      </div>
+      <div class="zone-chips" id="zoneChips"></div>
+      <ul class="zone-list" id="zoneList"></ul>
+    </div>
+
+    <div class="map-main">
+      <div class="map-bar">
+        <span class="map-mode vec" id="mapMode">矢量图</span>
+        <span class="map-hint" id="mapHint">滚轮缩放 · 拖动平移</span>
+        <span style="flex:1"></span>
+        <a class="official-link" href="https://nszs.szns.gov.cn/visitnsgbxyxqdt" target="_blank" rel="noopener">官方学区地图 ↗</a>
+        <button type="button" id="zoomIn" title="放大">＋</button>
+        <button type="button" id="zoomOut" title="缩小">－</button>
+        <button type="button" id="zoomReset">复位</button>
+      </div>
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map" id="map" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="leaflet-mount" id="leafletMap" hidden></div>
+        <div class="map-loading" id="mapLoading" hidden>正在加载底图…</div>
+      </div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note">南山的<b>大学区 / 共享学区</b>在地图上表现为「同一块地画多次」：点一个位置会列出全部命中的学校。地图数据为 <b>2024-05</b> 版，2025–2026 新校的地址和范围可能不全。</p>
+    </div>
+
+    <aside class="card map-side" id="mapDetail">
+      <p class="muted">点一个学校，或在地图上点击任意位置。</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ 入学规则 ══════════ -->
+<section id="tab-rules" hidden>
+  <div class="rules">
+    <details class="rule" open>
+      <summary>一、谁可以申请</summary>
+      <div class="body">
+        <p>小一须 <b>2020 年 8 月 31 日及以前出生</b>，在学区内居住。满足其一：深圳户籍；优待对象子女；父母一方为深户的非深户；父母一方持有效居住证、在深居住满 1 年且连续缴社保（养老 + 医疗）满 1 年的非深户。</p>
+        <p>「连续满 1 年」算到 <b>4/30</b>，补缴不算。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>二、户籍分 30 分（A–G 只是档位，不是录取批次）</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>档</th><th>条件</th><th>分</th></tr>
+          <tr><td>A</td><td>学区内户籍，且户主是父母</td><td>30</td></tr>
+          <tr><td>B</td><td>南山区户籍</td><td>26</td></tr>
+          <tr><td>C</td><td>南山区以外、深圳市其他区户籍</td><td>20</td></tr>
+          <tr><td>D</td><td>非深户：父母一方深户 + 另一方居住证（含双方深户）</td><td>20</td></tr>
+          <tr><td>E</td><td>非深户：父母均持有效居住证</td><td>18</td></tr>
+          <tr><td>F</td><td>父母一方有深户 / 居住证，另一方非深户且无居住证</td><td><b>0</b></td></tr>
+          <tr><td>G</td><td>享受相关优待政策人员子女</td><td>20</td></tr>
+        </table>
+        <p class="note">南山<b>不先比类别</b>：A 档 60 分也可能输给 B 档 90 分，一切看总分。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>三、住房分 40 分：购房 8 档 + 租房 8 档</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>购房</th><th>条件</th><th>分</th></tr>
+          <tr><td>A</td><td>满 3 年，产权 ≥51%</td><td>40</td></tr>
+          <tr><td>B</td><td>满 2 年不足 3 年，产权 ≥51%</td><td>38</td></tr>
+          <tr><td>C</td><td>满 1 年不足 2 年，产权 ≥51%</td><td>36</td></tr>
+          <tr><td>D</td><td>不足 1 年，产权 ≥51%</td><td>34</td></tr>
+          <tr><td>E</td><td>产权 &gt;30% 且 &lt;51%</td><td>30</td></tr>
+          <tr><td>F</td><td>产权 ≤30%</td><td>20</td></tr>
+          <tr><td>G</td><td>合法集资房 / 自建房</td><td>20</td></tr>
+          <tr><td>H</td><td>单位自建房</td><td>15</td></tr>
+        </table>
+        <table class="kv-table">
+          <tr><th>租房</th><th>条件</th><th>分</th></tr>
+          <tr><td>I</td><td>政府廉租 / 公租 / 周转房（住宅性质）</td><td>20</td></tr>
+          <tr><td>J</td><td>祖辈房，户口与祖辈不在一起</td><td>20</td></tr>
+          <tr><td>K</td><td>红本租住宅满 5 年</td><td>15</td></tr>
+          <tr><td>L</td><td>红本 3–5 年</td><td>12</td></tr>
+          <tr><td>M</td><td>红本 2–3 年</td><td>9</td></tr>
+          <tr><td>N</td><td>红本 1–2 年</td><td>7</td></tr>
+          <tr><td>O</td><td>单位宿舍满 2 年</td><td>9</td></tr>
+          <tr><td>P</td><td>单位宿舍不足 2 年</td><td>7</td></tr>
+        </table>
+        <p>购房时长算到 <b>8/31</b>，租房时长算到 <b>4/30</b>；只有红本计分，<b>蓝本、居住登记不积分</b>。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>四、社保分 10 分 + 两个加分项</summary>
+      <div class="body">
+        <ul>
+          <li>非深户：父母双方均连续缴满 1 年 <b>10</b> 分；一方满 1 年 <b>5</b> 分；深户固定 <b>10</b> 分。</li>
+          <li>户籍时长：南山户籍每满 1 年 <b>+1.5</b>（上限 7.5）；其他区深户每满 1 年 <b>+1</b>（上限 5）。</li>
+          <li>社保时长：第 13 个月起每满 1 月 <b>+0.1</b>（上限 10）；父母双方均超 72 个月再 <b>+1.5</b>；深户直接按 <b>11.5</b> 计。</li>
+          <li>深户无房：学区户籍且户主父母 <b>+12</b>；其他深户 <b>+7</b>。</li>
+        </ul>
+        <p>满分 99（深户）：30 + 40 + 10 + 7.5 + 11.5。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>五、同分怎么排</summary>
+      <div class="body">
+        <ol>
+          <li>户籍：学区户籍 &gt; 南山区户籍 &gt; 其他区深户 &gt; 非深户；</li>
+          <li>同为深户比入户时长；同为非深户比父母中社保时间长的一方；</li>
+          <li>积分只在<b>同一学区</b>内比较，跨学区不可比。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>六、住房材料与两套时钟</summary>
+      <div class="body">
+        <ul>
+          <li>红本（非深户）：发证 <b>2025-05-31</b> 前，有效期至 <b>2026-12-31</b> 后；</li>
+          <li>居住登记（非深户，无红本的特殊住宅）：首次录入 <b>2025-05-31</b> 前，租约至 2026-12-31 后；</li>
+          <li>深户用居住登记：可申请但<b>不积分</b>，不符合条件由教育局全区统筹；</li>
+          <li>购房入伙须在 <b>8/31</b>（含）前；未入伙不能申请该学区；</li>
+          <li>积分截止 <b>4/30</b>：户籍时长、社保时长、红本租房时长；购房时长单独算到 8/31。</li>
+        </ul>
+        <p class="note">2020 版积分办法写红本「前一年 4/30 前签订」，2026 指南写「2025-05-31 前」，两者差一个月，按严的 4/30 准备更稳。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>七、志愿：1 所公办 + 可选 1 所民办</summary>
+      <div class="body">
+        <ul>
+          <li>公办：填 1 所学区内学校；大学区 / 共享学区在组内<b>二选一</b>；</li>
+          <li>民办：可自愿加报 1 所区内民办；<b>民办先录</b>；</li>
+          <li>被民办录取即放弃公办排序；放弃民办学位也不能回公办；</li>
+          <li>只报民办、不填公办 → 视为放弃公办资格。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>八、录取与分流</summary>
+      <div class="body">
+        <ol>
+          <li>按终审积分从高到低，在同一学区内依次录取；</li>
+          <li>超计划时，积分靠后者由区教育局分流到其他公办或民办；</li>
+          <li>不接受分流，不再安排学位；</li>
+          <li>7 月下旬查结果（2026 年为 7 月 28 日 14:00 后），逾期不注册视为放弃。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>九、学位锁定 6 年</summary>
+      <div class="body">
+        <ul>
+          <li>小学一个学制内，一套房只供一户申请一次；同一对夫妇多子女不受限；</li>
+          <li>祖辈房只能给祖辈的一个子女家庭使用；</li>
+          <li>买房 / 租房前先在「南山教育」或区政府官网查「住房使用查询」。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>十、民办 10 所与补贴</summary>
+      <div class="body">
+        <p>民办不划学区，面向南山辖区生源；报名超计划<b>电脑摇号</b>，不看积分。2026–2027 学年 10 所民办全部在学位补贴受委托名单内。</p>
+        <div id="privList" class="priv-list"></div>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>十一、参考分怎么用（重要）</summary>
+      <div class="body">
+        <p>南山<b>不公布最低录取线</b>。本页 2021–2026 的数字来自三张第三方图集（抖音/上哪学/深圳升学），有些是家长自报「我被录取时的分数」，有些是学校张榜分，<b>不是官方末位线</b>。</p>
+        <p>「双免」= 双免合格，往年没有划出分数线；「接收分流」= 该校接收分流生。不同学区的分数不可比。</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>数据来源：南山区教育局 2026 年公办/民办小一指南、积分入学实施办法（2020 版）、学区地图接口；2021–2026 分数为第三方图集转录，非官方发布。</p>
+  <p>本页为民间整理，非官方；学区边界以区教育局当年学区图为准。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
