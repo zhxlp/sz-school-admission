@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>罗湖区幼升小｜A–F 类别积分与学区查询</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <b>罗湖区幼升小</b>
+    <span class="sub">A–F 六类 · 76 所小学（含民办） · 2023–2026 录取线</span>
+  </div>
+  <div class="top-right">
+    <div class="year-switch" role="group" aria-label="目标学年">
+      <button type="button" data-year="2027" aria-pressed="false">2027 学年</button>
+      <button type="button" data-year="2028" aria-pressed="true">2028 学年</button>
+    </div>
+    <a class="other" href="../index.html">首页</a>
+    <a class="other" href="../longgang/index.html">龙岗区 ↗</a>
+    <a class="other" href="../longhua/index.html">龙华区 ↗</a>
+    <a class="other" href="../guangming/index.html">光明区 ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="calc" class="on">积分测算</button>
+  <button role="tab" data-tab="schools">学校库</button>
+  <button role="tab" data-tab="map">学区地图</button>
+  <button role="tab" data-tab="rules">入学规则</button>
+</nav>
+
+<main class="wrap">
+<!-- ══════════ 积分测算 ══════════ -->
+<section id="tab-calc">
+  <div class="calc-grid">
+    <div class="card">
+      <h2>学生与家庭情况</h2>
+      <p class="sub">罗湖按 <b>A–F 六类</b>排：先类别、再积分。类别由「户籍 × 住房」决定，住房要在<b>第一志愿学校的学区</b>内。</p>
+
+      <div class="field">
+        <label for="birth">儿童出生日期</label>
+        <input type="date" id="birth" value="2021-12-01">
+        <p class="hint" id="birthHint"></p>
+      </div>
+
+      <div class="field">
+        <label>户籍</label>
+        <div class="seg" id="segHukou">
+          <label><input type="radio" name="hukou" value="zone"><span>学区户籍（罗湖，地址在学区内）</span></label>
+          <label><input type="radio" name="hukou" value="lh"><span>罗湖户籍（不在学区内）</span></label>
+          <label><input type="radio" name="hukou" value="sz"><span>深圳其他区户籍</span></label>
+          <label><input type="radio" name="hukou" value="non" checked><span>非深户（含港澳）</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>住房类型（第一志愿学校学区内）</label>
+        <div class="seg col" id="segHouse">
+          <label><input type="radio" name="house" value="buy"><span>住宅类商品房（产权 ≥51%）</span></label>
+          <label><input type="radio" name="house" value="special"><span>特殊房产：军产房 / 集资房 / 自建房 / 商务公寓（可申请，<b>不积分</b>）</span></label>
+          <label><input type="radio" name="house" value="ancestor"><span>祖辈房（同一户口簿、父母无房，<b>不积分</b>）</span></label>
+          <label><input type="radio" name="house" value="rent"><span>租房：红本《房屋租赁凭证》（<b>0.2 分/月</b>）</span></label>
+          <label><input type="radio" name="house" value="reg" checked><span>租特殊房产：无红本，用网格登记申请（<b>不积分</b>）</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f_buy" hidden>
+        <label for="buyDate">商品房发证日期（房产证 / 不动产权证）</label>
+        <input type="date" id="buyDate">
+        <p class="hint">月积分从发证日起算，<b>0.3 分/月</b>；4/30 前未入伙的购房合同不能作依据。</p>
+      </div>
+
+      <div class="field" id="f_rent">
+        <label for="rentDate">红本《房屋租赁凭证》初始发证 / 备案日</label>
+        <input type="date" id="rentDate">
+        <label for="rentEnd" style="margin-top:8px;display:block">租期有效期至</label>
+        <input type="date" id="rentEnd">
+        <p class="hint">月积分 <b>0.2 分/月</b>；红本初始发证须在 <span id="rentBy">2026-04-30</span> 前，租期要跨越当年 9/30。</p>
+      </div>
+
+      <div class="field" id="f_reg" hidden>
+        <label for="regDate">网格居住登记日期</label>
+        <input type="date" id="regDate">
+        <p class="hint">租特殊房产（无合法产权）走这条路：登记满 1 年、该住址为唯一住址，另需租赁合同、租金凭证、无房证明；<b>可以申请，但不积分</b>。</p>
+      </div>
+
+      <div class="field" id="f_non">
+        <label>非深户社保与居住证</label>
+        <label class="chk"><input type="checkbox" id="socialOK" checked> 父母一方持有效居住证，且在罗湖连续居住满 1 年</label>
+        <div class="pair">
+          <div>
+            <label for="socialMonths">社保累计月数（今天的）</label>
+            <input type="number" id="socialMonths" min="0" max="480" placeholder="填今天的累计月数">
+          </div>
+          <div>
+            <label for="socialEnd">居住证有效期至</label>
+            <input type="date" id="socialEnd">
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="ongoing" checked> 继续缴交到 4/30（自动补上还差的月份）</label>
+        <p class="hint">非深户的月积分<b>只看社保</b>：连续缴满 1 年后，每多 1 个月 +0.1 分；补缴不计。居住时间不加分。</p>
+      </div>
+
+      <div class="field">
+        <label>加分项（符合就勾）</label>
+        <label class="chk"><input type="checkbox" id="uni"> 申请<b>大学区原地段学校</b>（A/B +3，C/D +1）</label>
+        <label class="chk"><input type="checkbox" id="bothHukou"> 父母双方深户，或一方深户 + 一方居住证，或双方居住证（<b>+2</b>）</label>
+        <label class="chk"><input type="checkbox" id="bothSocial"> 父母双方同时在深连续缴社保满 1 年（<b>+2</b>）</label>
+        <label class="chk"><input type="checkbox" id="fiveYears"> 非深户：双方居住证 + 双方社保同时满 5 年（<b>+1</b>）</label>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>测算结果</h2>
+      <div id="checks" class="checks"></div>
+      <div id="tierBox" class="tier-box">
+        <div class="tier-no" id="tierNo">—</div>
+        <div class="tier-desc" id="tierDesc"></div>
+        <div class="tier-score"><b id="total">—</b><span>分</span></div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <p class="note" id="calcNote">罗湖不集中发布录取线，下面的「能报哪些」按 2026 年学校张榜 / 家长汇总的线对比，带「有录取」的只表示该类别有人被录，不等于分数线。</p>
+      <div class="matches" id="matches"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 学校库 ══════════ -->
+<section id="tab-schools" hidden>
+  <div class="card">
+    <div class="filters">
+      <input type="search" id="q" placeholder="搜校名 / 地址">
+      <select id="fZone"><option value="">全部学区</option></select>
+      <select id="fType">
+        <option value="">全部类型</option>
+        <option value="大学区">大学区</option>
+        <option value="单享学区">单享学区</option>
+        <option value="共享学区">共享学区</option>
+        <option value="民办">民办</option>
+        <option value="民转公">民转公 / 提前批</option>
+      </select>
+      <select id="fSort">
+        <option value="cat2026">按 2026 类别 → 分数</option>
+        <option value="score2026">按 2026 分数 ↓（仅同类别可比）</option>
+        <option value="zone">按学区</option>
+        <option value="poly">有边界的在前</option>
+      </select>
+    </div>
+    <p class="note" id="schoolCount"></p>
+    <div class="table-wrap">
+      <table class="schools">
+        <thead><tr>
+          <th>学区</th><th>学校 / 类型</th>
+          <th class="num">2026</th><th class="num">2025</th><th class="num">2024</th><th class="num">2023</th>
+          <th>地址</th>
+        </tr></thead>
+        <tbody id="schoolRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="card detail" id="schoolDetail" hidden></aside>
+</section>
+
+<!-- ══════════ 学区地图 ══════════ -->
+<section id="tab-map" hidden>
+  <div class="map-layout" id="mapLayout">
+    <div class="card zone-panel">
+      <div class="zone-search">
+        <input type="search" id="zoneQ" placeholder="搜校名 / 学区">
+        <select id="zoneSort">
+          <option value="zone">按学区编号</option>
+          <option value="cat">2026 类别</option>
+          <option value="poly">有边界在前</option>
+        </select>
+      </div>
+      <div class="zone-chips" id="zoneChips"></div>
+      <ul class="zone-list" id="zoneList"></ul>
+    </div>
+
+    <div class="map-main">
+      <div class="map-bar">
+        <span class="map-mode vec" id="mapMode">矢量图</span>
+        <span class="map-hint" id="mapHint">滚轮缩放 · 拖动平移</span>
+        <span style="flex:1"></span>
+        <a class="official-link" href="https://zs.szlh.org.cn:8443/gbzxxjz/xqdt/lhxxxqdt" target="_blank" rel="noopener">官方学区地图 ↗</a>
+        <button type="button" id="zoomIn" title="放大">＋</button>
+        <button type="button" id="zoomOut" title="缩小">－</button>
+        <button type="button" id="zoomReset">复位</button>
+      </div>
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map" id="map" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="leaflet-mount" id="leafletMap" hidden></div>
+        <div class="map-loading" id="mapLoading" hidden>正在加载底图…</div>
+      </div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note">罗湖的<b>大学区</b>在数据里就是「同一块地画多次」：点一个位置会列出全部命中的学校。2025–2026 新校（龙创、清水河、太白、百雅实验等）官方地图还没画边界，只能看校名。</p>
+    </div>
+
+    <aside class="card map-side" id="mapDetail">
+      <p class="muted">点一个学区，或在地图上点击任意位置。</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ 入学规则 ══════════ -->
+<section id="tab-rules" hidden>
+  <div class="rules">
+    <details class="rule" open>
+      <summary>一、谁可以申请</summary>
+      <div class="body">
+        <p>小一须 <b>2020 年 8 月 31 日及以前出生</b>；父母在罗湖实际居住。满足其一：深圳户籍；优待对象子女；父母一方为深户的非深户；父母一方持有效居住证、在罗湖连续居住满 1 年且连续缴社保（养老 + 医疗）满 1 年的非深户。</p>
+        <p>「连续满 1 年」以 <b>2026-04-30</b> 向前倒算，补缴不算。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>二、A–F 六类与基础分</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>类别</th><th>条件</th><th>基础分</th></tr>
+          <tr><td>A</td><td>学区户籍 + 学区内住宅类商品房（或原居民祖屋）并实际居住；优待对象子女</td><td>100</td></tr>
+          <tr><td>B</td><td>学区地段外深圳户籍 + 学区内住宅类商品房</td><td>90</td></tr>
+          <tr><td>C</td><td>罗湖户籍 + 特殊房产 / 祖辈房（父母无房）</td><td>80</td></tr>
+          <tr><td>D</td><td>罗湖户籍 + 租房；深圳其他区 + 特殊房产 / 祖辈房；非深户 + 商品房</td><td>70</td></tr>
+          <tr><td>E</td><td>深圳其他区户籍 + 租房；非深户 + 特殊房产 / 祖辈房</td><td>65</td></tr>
+          <tr><td>F</td><td>非深户 + 租房</td><td>60</td></tr>
+        </table>
+        <p class="note">商品房须父母产权 <b>≥51%</b>；「学区内」指第一志愿学校的招生学区。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>三、积分 = 基础分 + 月积分 + 加分</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>户籍</th><th>月积分依据</th><th>标准</th></tr>
+          <tr><td>深户</td><td>商品房发证日</td><td>0.3 分/月</td></tr>
+          <tr><td>深户</td><td>红本《房屋租赁凭证》备案日</td><td>0.2 分/月</td></tr>
+          <tr><td>深户</td><td>特殊房产 / 祖辈房 / 蓝本 / 仅网格登记</td><td><b>不积分</b></td></tr>
+          <tr><td>非深户</td><td>社保（养老 + 医疗）满 1 年后每增加 1 个月</td><td>0.1 分/月</td></tr>
+        </table>
+        <ul>
+          <li>大学区原地段学校：A/B <b>+3</b>、C/D <b>+1</b>；</li>
+          <li>商品房或红本租房 <b>+1</b>；</li>
+          <li>父母双方深户 / 一方深户 + 一方居住证 / 双方居住证 <b>+2</b>；</li>
+          <li>父母双方同时在深连续缴社保满 1 年 <b>+2</b>；</li>
+          <li>非深户双方居住证 + 双方社保同时满 5 年 <b>+1</b>。</li>
+        </ul>
+        <p>积分截止 <b>4/30</b>；2022 年秋季起不再验核计划生育信息，独生子女加分已取消。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>四、同分怎么排</summary>
+      <div class="body">
+        <ol>
+          <li>类别相同 → 户籍优先：学区户籍 &gt; 罗湖户籍 &gt; 深户其他区 &gt; 非深户；</li>
+          <li>户籍相同 → 购房优先：商品房 &gt; 特殊房产 &gt; 祖辈房（商品房 &gt; 特殊）&gt; 红本租房 &gt; 租特殊房产；</li>
+          <li>住房类别相同 → 居住时间优先；</li>
+          <li>居住时间相同 → 社保优先。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>五、住房材料：红本与特殊情况</summary>
+      <div class="body">
+        <ul>
+          <li>商品房：产权 ≥51%；4/30 前未入伙的购房合同不能作依据（8/31 前能入住可提供入伙证明，由学校视学位决定）。</li>
+          <li>红本租房：初始发证 <b>2025-04-30 前</b>，租期跨越 <b>2026-09-30</b>；承租人须为监护人。</li>
+          <li>租特殊房产（无合法产权）：网格登记 2025-04-30 前、满 1 年、唯一住址；租赁合同租期到 2026-12-31 后；连续 1 年租金凭证；无房证明。<b>不积分</b>。</li>
+          <li>祖辈房：儿童及父母与祖辈同一户口簿、实际居住、父母无房。</li>
+          <li>单位宿舍、军产房、集资房、自建房、商务公寓：按特殊房产，<b>不积分</b>；商务公寓须本市无住宅。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>六、志愿：三批</summary>
+      <div class="body">
+        <ul>
+          <li>提前批：1 个（自愿），港人子弟学校 2026 转公办可在此报；</li>
+          <li>第一批：地段公办。单校划片填 1 个；<b>大学区 / 共享学区</b>按系统提示填若干个；</li>
+          <li>第二批：民办 2–3 个，<b>非深户必须加填 2 个民办</b>；</li>
+          <li>没填满、重复志愿不能保存。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>七、录取：类别优先，后取积分</summary>
+      <div class="body">
+        <ol>
+          <li>视全区公办学位总数划类别/积分线，按类别/积分与志愿电脑排位；</li>
+          <li>7 月下旬提前批 → 第一批公办 → 第二批民办；8 月上旬民办统筹；</li>
+          <li>公办录满后按志愿录到民办，不服从调剂不再安排学位；</li>
+          <li>8 月初公布，短信通知，系统打印《录取通知书》。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>八、学位房锁定 6 年</summary>
+      <div class="body">
+        <ul>
+          <li>一套房只允许一户申请，锁定 6 年；同一父母多子女不受影响；</li>
+          <li>房被锁定：罗湖户籍无其他住房且实际居住的，可在地段学校申请，列 <b>E 类</b>统筹；非深户只能参加民办统筹；</li>
+          <li>可在「罗湖区智慧教育云平台—学区房查询」用 25 位房屋编码查锁定状态。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>九、民办与补贴</summary>
+      <div class="body">
+        <p>民办小学不划学区，面向罗湖辖区生源；与公办同一平台、同步招生，报名超额也按类别/积分录取。</p>
+        <p>2026–2027 学年 <b>受委托承担学位任务 11 所</b>；符合条件入读民办，政府按小学 <b>≤7000 元/生/年</b>补贴（学费低于标准的按实际收费补）。</p>
+        <div id="privList" class="priv-list"></div>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>十、录取线怎么用（重要）</summary>
+      <div class="body">
+        <p>罗湖<b>不集中发布逐校录取线</b>：结果只在报名系统和学校门口张榜。本页 2023–2026 的线来自第三方汇总（抖音/上哪学），<b>不是官方表</b>。</p>
+        <p>罗湖的线是「<b>类别 + 积分</b>」：例如 D 类 77.8 分。跨类别比分没有意义；「有录取」只说明该类别有人被录，没有公布具体分数。</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>数据来源：罗湖区教育局 2026 年小一学位申请指南、招生问答、积分办法、招生范围公告、学区地图接口；录取线为第三方汇总（2023–2026），非官方发布。</p>
+  <p>本页为民间整理，非官方；学区边界以区教育局文件表述为准。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
