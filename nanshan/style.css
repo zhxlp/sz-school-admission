@@ -354,3 +354,7 @@ details.rule table, .rule table { width: 100%; border-collapse: collapse; font-s
 table.schools .st { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; margin-top: 1px; }
 .zone-list li b { display: block; }
 .zone-list li span { display: block; }
+
+@media (max-width: 760px){
+  .top-right a.other:nth-of-type(n+4) { display: none; }
+}

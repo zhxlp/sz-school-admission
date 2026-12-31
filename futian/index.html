@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>福田区幼升小｜六类型积分与学区查询</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <b>福田区幼升小</b>
+    <span class="sub">六类型 + 居住/社保双加分 · 82 所小学（含民办） · 2024–2026 参考分</span>
+  </div>
+  <div class="top-right">
+    <div class="year-switch" role="group" aria-label="目标学年">
+      <button type="button" data-year="2027" aria-pressed="false">2027 学年</button>
+      <button type="button" data-year="2028" aria-pressed="true">2028 学年</button>
+    </div>
+    <a class="other" href="../index.html">首页</a>
+    <a class="other" href="../longgang/index.html">龙岗区 ↗</a>
+    <a class="other" href="../longhua/index.html">龙华区 ↗</a>
+    <a class="other" href="../guangming/index.html">光明区 ↗</a>
+    <a class="other" href="../luohu/index.html">罗湖区 ↗</a>
+    <a class="other" href="../nanshan/index.html">南山区 ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="calc" class="on">积分测算</button>
+  <button role="tab" data-tab="schools">学校库</button>
+  <button role="tab" data-tab="map">学区地图</button>
+  <button role="tab" data-tab="rules">入学规则</button>
+</nav>
+
+<main class="wrap">
+<!-- ══════════ 积分测算 ══════════ -->
+<section id="tab-calc">
+  <div class="calc-grid">
+    <div class="card">
+      <h2>学生与家庭情况</h2>
+      <p class="sub">福田按<b>六个类型</b>给基础分，再加居住、社保两项加分，<b>常规满分 100</b>。类型只看住房和「儿童是否入户该房产」，不看户籍先后——福田户籍租房（65）反而低于非福田户籍购房（75）。</p>
+
+      <div class="field">
+        <label for="birth">儿童出生日期</label>
+        <input type="date" id="birth" value="2021-12-01">
+        <p class="hint" id="birthHint"></p>
+      </div>
+
+      <div class="field">
+        <label>儿童户籍</label>
+        <div class="seg col" id="segHukou">
+          <label><input type="radio" name="hukou" value="ft"><span><b>福田区户籍</b></span></label>
+          <label><input type="radio" name="hukou" value="other"><span><b>深圳市其他区户籍</b>（深户）</span></label>
+          <label><input type="radio" name="hukou" value="non" checked><span><b>非深户</b></span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>住房类型（第一志愿学校的地段内）</label>
+        <div class="seg col" id="segHouse">
+          <label><input type="radio" name="house" value="buy"><span><b>商品房购房</b>：住宅商品房 / 安居型商品房 / 人才住房 / 原居民祖屋，家庭产权 ≥51%</span></label>
+          <label><input type="radio" name="house" value="special"><span><b>特殊房产</b>：自建房 / 集资房 / 军产房 / 商务公寓 / 产权 &lt;51% / 祖孙三代同户的祖辈房</span></label>
+          <label><input type="radio" name="house" value="rent" checked><span><b>租房或其他有效住房</b>：红本租赁凭证、蓝本、网格登记、公租房、单位宿舍等</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f_inProp" hidden>
+        <label>儿童是否入户在该房产</label>
+        <div class="seg" id="segInProp">
+          <label><input type="radio" name="inProp" value="yes" checked><span>已入户该房产</span></label>
+          <label><input type="radio" name="inProp" value="no"><span>未入户该房产</span></label>
+        </div>
+        <p class="hint">只差这一项，类型就差一档：购房 80 → 75，特殊房产 70 → 65。</p>
+      </div>
+
+      <div class="field" id="f_buy" hidden>
+        <label for="buyDate">房产证发证日期（或购房合同登记日期）</label>
+        <input type="date" id="buyDate" value="2020-06-01">
+        <p class="hint">购房<b>没有发证日期截止</b>，未入伙也可报名，但必须实际居住。居住加分从发证日算到 <span class="cutDate">2028-04-30</span>，每满 1 月 0.1，上限 10。</p>
+      </div>
+
+      <div class="field" id="f_special" hidden>
+        <label for="specialDate">实际居住起始日期（水电 / 煤气缴费记录）</label>
+        <input type="date" id="specialDate" value="2020-06-01">
+        <p class="hint">特殊房产按<b>实际居住证明</b>起算居住加分，算到 <span class="cutDate">2028-04-30</span>；须能提供合法产权或使用证明。</p>
+      </div>
+
+      <div class="field" id="f_rent">
+        <label for="rentDate">租赁凭证签发日期（蓝本 / 网格登记填登记日）</label>
+        <input type="date" id="rentDate" value="2019-05-01">
+        <label for="rentEnd" style="margin-top:8px;display:block">租期 / 登记有效期至</label>
+        <input type="date" id="rentEnd" value="2028-12-31">
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="noHouse" checked> 全家在深圳无房（租房家庭 <b>+2</b>，不限户籍，系统自动核验）</label>
+        <p class="hint">租房材料须在 <span class="rentBy">2027-04-30</span>（含）前办好、租期覆盖到 <span class="rentTo">2028-09-30</span>（含）后；居住加分按凭证<b>签发日</b>算，不看起租日。蓝本 / 网格登记能否计居住加分未写明，本页按登记日估算，报名前向学校确认。</p>
+      </div>
+
+      <div class="field">
+        <label>监护人社保</label>
+        <div class="pair">
+          <div>
+            <label for="socialMonths">一方在深累计缴纳月数（今天）</label>
+            <input type="number" id="socialMonths" min="0" max="480" value="60">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <label class="chk"><input type="checkbox" id="ongoing" checked> 继续缴到 4/30</label>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="permitOK" checked> 非深户：父母一方持有效深圳居住证</label>
+        <label class="chk"><input type="checkbox" id="continuous" checked> 非深户：截至 4/30 连续缴养老 + 医疗满 1 年</label>
+        <label class="chk"><input type="checkbox" id="uni"> 第一志愿报<b>大学区原地段学校</b>（益田村 / 东海 / 上沙 / 莲花，<b>+10</b>）</label>
+        <p class="hint">社保按<b>一方</b>累计月数 × 0.1，上限 10，父母不能叠加；资格审核看「连续」满 1 年，断缴不清零但补缴不算连续。大学区 +10 只给原地段第一志愿，跨地段选校拿不到。</p>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>测算结果</h2>
+      <div id="checks" class="checks"></div>
+      <div id="tierBox" class="tier-box">
+        <div class="tier-no" id="tierNo">—</div>
+        <div class="tier-desc" id="tierDesc"></div>
+        <div class="tier-score"><b id="total">—</b><span>分</span></div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <p class="note" id="calcNote">福田官方<b>不公布最低录取线</b>。下面用的是 2024–2026 网络图集的「参考分」：多为家长分享 / 学校张榜，同一学校不同来源可差 5–7 分，<b>不是官方末位线</b>。先按志愿顺序、再按积分录取，不能只看分数。</p>
+      <div class="matches" id="matches"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 学校库 ══════════ -->
+<section id="tab-schools" hidden>
+  <div class="card">
+    <div class="filters">
+      <input type="search" id="q" placeholder="搜校名 / 地址">
+      <select id="fType">
+        <option value="">全部学校</option>
+        <option value="pub">公办</option>
+        <option value="priv">民办</option>
+        <option value="group">大学区（4 组）</option>
+        <option value="nopoly">无边界</option>
+      </select>
+      <select id="fSort">
+        <option value="score2026">按 2026 参考分 ↓</option>
+        <option value="name">按校名</option>
+        <option value="poly">有边界的在前</option>
+      </select>
+    </div>
+    <p class="note" id="schoolCount"></p>
+    <div class="table-wrap">
+      <table class="schools">
+        <thead><tr>
+          <th>学校 / 类型</th>
+          <th class="num">2026</th><th class="num">2025</th><th class="num">2024</th>
+          <th>地址</th>
+        </tr></thead>
+        <tbody id="schoolRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="card detail" id="schoolDetail" hidden></aside>
+</section>
+
+<!-- ══════════ 学区地图 ══════════ -->
+<section id="tab-map" hidden>
+  <div class="map-layout" id="mapLayout">
+    <div class="card zone-panel">
+      <div class="zone-search">
+        <input type="search" id="zoneQ" placeholder="搜校名 / 地址">
+        <select id="zoneSort">
+          <option value="name">按校名</option>
+          <option value="score">2026 参考分</option>
+        </select>
+      </div>
+      <div class="zone-chips" id="zoneChips"></div>
+      <ul class="zone-list" id="zoneList"></ul>
+    </div>
+
+    <div class="map-main">
+      <div class="map-bar">
+        <span class="map-mode vec" id="mapMode">矢量图</span>
+        <span class="map-hint" id="mapHint">滚轮缩放 · 拖动平移</span>
+        <span style="flex:1"></span>
+        <a class="official-link" href="https://zs.szft.gov.cn/visitftgbxyxqdt" target="_blank" rel="noopener">官方学区地图 ↗</a>
+        <button type="button" id="zoomIn" title="放大">＋</button>
+        <button type="button" id="zoomOut" title="缩小">－</button>
+        <button type="button" id="zoomReset">复位</button>
+      </div>
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map" id="map" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="leaflet-mount" id="leafletMap" hidden></div>
+        <div class="map-loading" id="mapLoading" hidden>正在加载底图…</div>
+      </div>
+      <div class="legend" id="mapLegend"></div>
+      <p class="note">福田的 <b>共享 / 分享学区</b>在官方地图上表现为「同一块地画多次」，点一个位置会列出全部命中的学校；但大学区的 +10、提前志愿等规则要以指南文字为准。地图为 2022 年审图版本，2025–2026 新校范围可能不全。</p>
+    </div>
+
+    <aside class="card map-side" id="mapDetail">
+      <p class="muted">点一个学校，或在地图上点击任意位置。</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ 入学规则 ══════════ -->
+<section id="tab-rules" hidden>
+  <div class="rules">
+    <details class="rule" open>
+      <summary>一、谁可以申请</summary>
+      <div class="body">
+        <p>小一须 <b>2022 年 8 月 31 日及以前出生</b>（2028 学年），父母在福田区购房或租房且<b>实际居住</b>，并满足其一：深圳户籍；优待对象子女；父母一方为深户的非深户；父母一方持有效深圳居住证、在深居住满 1 年且连续缴社保（养老 + 医疗）满 1 年的非深户。</p>
+        <p>已取得小学一年级及以上全国学籍的，不得重复申请。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>二、六个类型与基础分</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>类型</th><th>条件</th><th>基础分</th></tr>
+          <tr><td>第一</td><td>地段内购房（产权 ≥51%），<b>儿童入户该房产</b></td><td>80</td></tr>
+          <tr><td>第二</td><td>地段内购房，儿童<b>未</b>入户该房产</td><td>75</td></tr>
+          <tr><td>第三</td><td>特殊房产，且儿童入户：集资 / 军产 / 商务公寓 / 产权 &lt;51% / 祖孙三代同户祖辈房</td><td>70</td></tr>
+          <tr><td>第四</td><td>特殊房产，儿童未入户</td><td>65</td></tr>
+          <tr><td>第五</td><td><b>福田户籍</b>，地段内租房或其他有效住房</td><td>65</td></tr>
+          <tr><td>第六</td><td><b>非福田户籍</b>，地段内租房或其他有效住房</td><td>60</td></tr>
+        </table>
+        <p class="note">类型不是「户籍优先」：决定类型的是<b>住房 + 儿童是否入户该房产</b>。福田户籍租房 65 分，低于非福田户籍购房 75 分。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>三、居住加分（≤10）</summary>
+      <div class="body">
+        <ul>
+          <li>购房：房产证发证日 → 4/30，每满 1 月 <b>+0.1</b>；</li>
+          <li>特殊房产：实际居住证明（水电 / 煤气）连续时长，每满 1 月 <b>+0.1</b>；</li>
+          <li>租房：租赁凭证<b>签发日</b> → 4/30，每满 1 月 <b>+0.1</b>，不是起租日；</li>
+          <li>租房家庭能提供全家无房证明：额外 <b>+2</b>，<b>不限户籍</b>，系统自动核验；</li>
+          <li>上限 10 分；中断超过 1 个月，从离报名日最近的时间<b>重新起算</b>。</li>
+        </ul>
+        <p class="note">+2 计入 10 分上限内：租房满 80 个月即到顶，再早办也不再加分。购房 / 特殊房产不能主张无房加分。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>四、社保加分（≤10）与同分规则</summary>
+      <div class="body">
+        <ul>
+          <li>按监护人<b>一方</b>在深累计缴纳社保（养老 + 医疗）月数 × 0.1，上限 10；父母不能叠加，选月数长的一方；</li>
+          <li>「累计」不是「连续」：断缴不清零；但非深户的<b>申请资格</b>要求连续满 1 年，补缴不算；</li>
+          <li>同分依次比：户籍（福田 &gt; 其他区深户 &gt; 非深户）→ 购房类 &gt; 租房类 → 居住时间长 &gt; 短 → 社保累计时间长 &gt; 短。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>五、两套时钟：积分 4/30，材料前一年 4/30</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>学年</th><th>积分截止</th><th>租房材料办好</th><th>租期覆盖到</th></tr>
+          <tr><td>2026</td><td>2026-04-30</td><td>2025-04-30</td><td>2026-09-30</td></tr>
+          <tr><td>2027</td><td>2027-04-30</td><td>2026-04-30</td><td>2027-09-30</td></tr>
+          <tr><td>2028</td><td>2028-04-30</td><td>2027-04-30</td><td>2028-09-30</td></tr>
+        </table>
+        <ul>
+          <li>租房（有产权房）：前一年 4/30 前办《房屋租赁凭证》<b>和</b>网格登记；</li>
+          <li>租房（无产权房）：前一年 4/30 前办网格登记，并提供《产权人知情书》+ 产权人身份 / 产权证明；</li>
+          <li>购房没有发证日期截止，但必须实际居住；未入伙也可报，以房产证 / 购房合同为准；</li>
+          <li>2027 / 2028 为按规律推算，官方尚未发布。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>六、志愿：1 + 5</summary>
+      <div class="body">
+        <ul>
+          <li>第一志愿：按<b>实际居住地址</b>对应的地段学校；</li>
+          <li>第二至第六志愿：最多再填 5 所，按意愿排序；</li>
+          <li>录取<b>先按志愿顺序，再按积分高低</b>：第一志愿没录上才看第二志愿；</li>
+          <li>志愿全落空 → 全区统筹调剂，可能分到较远学校；</li>
+          <li>把保底校放太前，可能出现「高分低录」。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>七、大学区（4 组，原地段 +10）</summary>
+      <div class="body">
+        <table class="kv-table">
+          <tr><th>片区</th><th>成员</th><th>规则</th></tr>
+          <tr><td>益田村</td><td>益田小学、福强小学、全海小学</td><td>组内选 1 所第一志愿；选原地段 +10；按全区积分</td></tr>
+          <tr><td>东海</td><td>深圳外国语小学、东海实验小学</td><td>先按大学区总计划划录取线，达线后再按志愿 / 地段分</td></tr>
+          <tr><td>上沙</td><td>红树林实验学校、红岭实验（上沙）、绿洲小学</td><td>同东海：先划总计划线</td></tr>
+          <tr><td>莲花</td><td>美莲小学、深圳莲花山学校</td><td>同东海：先划总计划线</td></tr>
+        </table>
+        <p class="note">+10 只给<b>原地段学校</b>；组内跨地段选校拿不到。达不到大学区总计划线，组内所有学校都不能录，直接进其他志愿。</p>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>八、共享学区与分享学区</summary>
+      <div class="body">
+        <p><b>共享学区</b>（组内可换第一志愿，<b>没有 +10</b>）：</p>
+        <ul>
+          <li>福田南：福田小学、福南小学、第二实验学校小学部；</li>
+          <li>福民：福民小学、皇岗创新实验学校小学部、皇御苑实验学校小学部、荔园外国语小学（海滨）；</li>
+          <li>景田南：景鹏小学、荔园外国语小学（景田）；</li>
+          <li>香梅：福田区外国语学校（香蜜）、侨香学校（南校）小学部、福田区外国语小学；福外小学地段可把侨香南校 / 福外香蜜作<b>提前志愿</b>。</li>
+        </ul>
+        <p><b>分享学区</b>（原地段校为第一志愿，可把分享校作提前志愿）：</p>
+        <ul>
+          <li>下梅林：梅香学校小学部 ↔ 梅林小学、梅园小学；</li>
+          <li>上梅林：福田区外国语学校（梅红）小学部 ↔ 梅丽小学、梅华小学。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>九、实际居住、学位锁定与材料</summary>
+      <div class="body">
+        <ul>
+          <li><b>实际居住是硬核查</b>：以社区网格中心人口居住信息为准，录取前可能上门核查，不住直接取消学位；</li>
+          <li>报名时签《实际居住承诺书》；</li>
+          <li>学位锁定至同一学段毕业当年：一套房一个学位，同一父母多子女不受限，转学插班同样锁定；</li>
+          <li>买房 / 租房前先查该房是否被锁定；</li>
+          <li>祖辈房：只有祖孙三代户口都在该房产才算第三类型，否则走租房类；</li>
+          <li>单位宿舍：单位产权 / 租赁证明 + 半年以上社保 + 家庭无房证明，缺一不可。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>十、民办 5 所与补贴</summary>
+      <div class="body">
+        <p>民办不划学区，与公办同一报名系统 / 时段；录取由民办确定，被民办录取后不再参与公办排序。2026–2027 学年 5 所民办全部在学位补贴受委托名单内。</p>
+        <div id="privList" class="priv-list"></div>
+      </div>
+    </details>
+
+    <details class="rule">
+      <summary>十一、参考分怎么用（重要）</summary>
+      <div class="body">
+        <p>福田<b>不公布最低录取线</b>。本页 2024–2026 的数字来自一张自媒体图集（69 校）与几篇热点文章，同一学校不同来源可差 5–7 分（如荔园东 93.7 vs 86.9），且部分只是家长自报「被录取时的分」。</p>
+        <p>「双免合格」= 未划出分数线；「XX（XX分流）」= 录取分与分流分。不同年份、不同志愿顺序都不可直接横比。</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>数据来源：福田区教育局 2026 年公办小学新生报名指南、学区地图接口（zs.szft.gov.cn）、民办学位补贴名单；2024–2026 分数为第三方图集转录，非官方发布。</p>
+  <p>本页为民间整理，非官方；学区边界与大学区细则以区教育局当年指南为准。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

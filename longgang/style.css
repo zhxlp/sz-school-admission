@@ -369,3 +369,7 @@ details.rule .body > p:not(.note), details.rule .body > ol, details.rule .body >
 }
 #tab-map > .card > .filters { max-width: 760px; }
 .zone-panel { max-height: clamp(520px, calc(100vh - 300px), 980px); }
+
+@media (max-width: 760px){
+  .head-links a.other:nth-of-type(n+4) { display: none; }
+}

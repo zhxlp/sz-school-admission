@@ -348,3 +348,7 @@ details.rule table, .rule table { width: 100%; border-collapse: collapse; font-s
   .calc-grid { gap: 12px; }
   .card { padding: 14px; }
 }
+
+@media (max-width: 760px){
+  .top-right a.other:nth-of-type(n+4) { display: none; }
+}
